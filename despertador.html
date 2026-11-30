@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Despertador</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#000;color:#e8eaed;font-family:system-ui,Roboto,sans-serif;overflow:hidden;user-select:none}
+  body.night #main{filter:brightness(.35)}
+  #main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vmin;padding:3vmin}
+  #time{font-size:26vmin;font-weight:300;letter-spacing:-.02em;line-height:1}
+  #date{font-size:5vmin;color:#9aa0a6;text-transform:capitalize}
+  #weather{display:flex;align-items:center;gap:3vmin;margin-top:3vmin;font-size:6vmin}
+  #wicon{font-size:11vmin}
+  #wtemp{font-size:10vmin;font-weight:300}
+  #wsub{font-size:3.6vmin;color:#9aa0a6}
+  #forecast{display:flex;gap:6vmin;margin-top:2vmin;font-size:3.6vmin;color:#9aa0a6;text-align:center}
+  #next{font-size:4vmin;color:#8ab4f8;margin-top:2vmin;min-height:5vmin}
+  #bell{position:fixed;right:3vmin;bottom:3vmin;width:12vmin;height:12vmin;border-radius:50%;border:0;background:#202124;color:#e8eaed;font-size:6vmin}
+  #hint{position:fixed;left:3vmin;bottom:3vmin;font-size:2.8vmin;color:#5f6368}
+  #panel{position:fixed;inset:0;background:#111;display:none;flex-direction:column;padding:3vmin;gap:2vmin;overflow:auto}
+  #panel.open{display:flex}
+  .row{display:flex;align-items:center;gap:2vmin}
+  h2{margin:0;font-size:5vmin;font-weight:400;flex:1}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .btn{background:#303134;border:0;border-radius:3vmin;padding:2vmin 4vmin;font-size:4vmin}
+  .btn.pri{background:#8ab4f8;color:#000}
+  .alarm{background:#202124;border-radius:3vmin;padding:2.5vmin 3vmin;display:flex;align-items:center;gap:3vmin}
+  .alarm .t{font-size:9vmin;font-weight:300}
+  .alarm .d{font-size:3vmin;color:#9aa0a6}
+  .alarm .info{flex:1}
+  .sw{width:14vmin;height:8vmin;border-radius:4vmin;background:#5f6368;border:0;position:relative}
+  .sw::after{content:"";position:absolute;top:1vmin;left:1vmin;width:6vmin;height:6vmin;border-radius:50%;background:#fff;transition:.15s}
+  .sw.on{background:#8ab4f8}.sw.on::after{left:7vmin}
+  .del{background:none;border:0;font-size:5vmin;color:#f28b82}
+  #editor{background:#202124;border-radius:3vmin;padding:3vmin;display:none;flex-direction:column;gap:2.5vmin}
+  #editor.open{display:flex}
+  input[type=time]{font-size:12vmin;background:#000;color:#fff;border:1px solid #5f6368;border-radius:2vmin;padding:1vmin 2vmin;color-scheme:dark}
+  .days{display:flex;gap:1.5vmin;flex-wrap:wrap}
+  .day{width:9vmin;height:9vmin;border-radius:50%;border:1px solid #5f6368;background:none;font-size:3.6vmin}
+  .day.on{background:#8ab4f8;color:#000;border-color:#8ab4f8}
+  #ring{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;z-index:10}
+  #ring.open{display:flex;animation:pulse 1s infinite alternate}
+  @keyframes pulse{from{background:#000}to{background:#1a2a44}}
+  #ringtime{font-size:24vmin;font-weight:300}
+  #ringlabel{font-size:5vmin;color:#9aa0a6}
+  #ring .btn{font-size:6vmin;padding:3vmin 8vmin}
+</style>
+</head>
+<body>
+<div id="main" onclick="armAudio()">
+  <div id="time">--:--</div>
+  <div id="date"></div>
+  <div id="weather"><span id="wicon"></span><span id="wtemp"></span><span id="wsub"></span></div>
+  <div id="forecast"></div>
+  <div id="next"></div>
+</div>
+<div id="hint">Toca una vez para activar el sonido</div>
+<button id="bell" onclick="openPanel()">⏰</button>
+
+<div id="panel">
+  <div class="row"><h2>Alarmas</h2><button class="btn pri" onclick="newAlarm()">+ Nueva</button><button class="btn" onclick="closePanel()">Cerrar</button></div>
+  <div id="editor">
+    <input type="time" id="etime" value="07:00">
+    <div class="days" id="edays"></div>
+    <div class="d" style="color:#9aa0a6;font-size:3vmin">Sin días marcados = suena solo una vez</div>
+    <div class="row"><button class="btn pri" onclick="saveAlarm()">Guardar</button><button class="btn" onclick="cancelEdit()">Cancelar</button></div>
+  </div>
+  <div id="list" style="display:flex;flex-direction:column;gap:2vmin"></div>
+</div>
+
+<div id="ring">
+  <div id="ringtime">--:--</div>
+  <div id="ringlabel">Alarma</div>
+  <div class="row"><button class="btn" onclick="snooze()">Posponer 9 min</button><button class="btn pri" onclick="stopRing()">Detener</button></div>
+</div>
+
+<script>
+// ---- Config ----
+var LAT=36.595, LON=-4.637, CITY="Mijas", SNOOZE_MIN=9;
+var DAYS=[["L",1],["M",2],["X",3],["J",4],["V",5],["S",6],["D",0]];
+var DAYNAMES={0:"Dom",1:"Lun",2:"Mar",3:"Mié",4:"Jue",5:"Vie",6:"Sáb"};
+
+// ---- Storage ----
+var alarms=[];
+try{alarms=JSON.parse(localStorage.getItem("alarms")||"[]")}catch(e){}
+function persist(){try{localStorage.setItem("alarms",JSON.stringify(alarms))}catch(e){}}
+
+// ---- Audio ----
+var ctx=null, audioOK=false, beepTimer=null, ringVol=0.05;
+function armAudio(){
+  try{
+    if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended") ctx.resume();
+    audioOK=true; document.getElementById("hint").style.display="none";
+  }catch(e){}
+}
+document.addEventListener("click",armAudio,true);
+document.addEventListener("touchstart",armAudio,true);
+function beep(){
+  if(!ctx) return;
+  [0,0.18,0.36,0.54].forEach(function(off){
+    var o=ctx.createOscillator(), g=ctx.createGain();
+    o.type="sine"; o.frequency.value=880;
+    g.gain.setValueAtTime(0,ctx.currentTime+off);
+    g.gain.linearRampToValueAtTime(ringVol,ctx.currentTime+off+0.02);
+    g.gain.linearRampToValueAtTime(0,ctx.currentTime+off+0.14);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(ctx.currentTime+off); o.stop(ctx.currentTime+off+0.16);
+  });
+  ringVol=Math.min(1,ringVol+0.05);
+}
+
+// ---- Ringing ----
+var ringing=null, snoozeUntil=0, snoozedAlarm=null;
+function startRing(a){
+  ringing=a; ringVol=0.05; armAudio();
+  document.getElementById("ringtime").textContent=a.time;
+  document.getElementById("ringlabel").textContent="Alarma";
+  document.getElementById("ring").classList.add("open");
+  document.getElementById("panel").classList.remove("open");
+  beep(); beepTimer=setInterval(beep,1200);
+}
+function stopRing(){
+  clearInterval(beepTimer); beepTimer=null; ringing=null; snoozedAlarm=null; snoozeUntil=0;
+  document.getElementById("ring").classList.remove("open");
+  renderNext();
+}
+function snooze(){
+  var a=ringing; clearInterval(beepTimer); beepTimer=null; ringing=null;
+  document.getElementById("ring").classList.remove("open");
+  snoozedAlarm=a; snoozeUntil=Date.now()+SNOOZE_MIN*60000; renderNext();
+}
+
+// ---- Alarm checking ----
+function pad(n){return (n<10?"0":"")+n}
+function check(){
+  var now=new Date(), hm=pad(now.getHours())+":"+pad(now.getMinutes()), key=now.toDateString()+hm;
+  if(ringing) return;
+  if(snoozeUntil && Date.now()>=snoozeUntil){ var s=snoozedAlarm; snoozeUntil=0; snoozedAlarm=null; startRing(s||{time:hm}); return; }
+  for(var i=0;i<alarms.length;i++){
+    var a=alarms[i];
+    if(!a.on||a.time!==hm||a.last===key) continue;
+    if(a.days.length && a.days.indexOf(now.getDay())<0) continue;
+    a.last=key;
+    if(!a.days.length) a.on=false;
+    persist(); renderList(); startRing(a); return;
+  }
+}
+
+// ---- Clock ----
+function tick(){
+  var n=new Date();
+  document.getElementById("time").textContent=pad(n.getHours())+":"+pad(n.getMinutes());
+  document.getElementById("date").textContent=n.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"});
+  var h=n.getHours(); document.body.classList.toggle("night",h>=23||h<7);
+  check();
+}
+function nextAlarmDate(){
+  var best=null, now=new Date();
+  alarms.forEach(function(a){
+    if(!a.on) return;
+    var p=a.time.split(":");
+    for(var d=0;d<8;d++){
+      var c=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,+p[0],+p[1],0);
+      if(c<=now) continue;
+      if(a.days.length && a.days.indexOf(c.getDay())<0) continue;
+      if(!best||c<best) best=c; break;
+    }
+  });
+  return best;
+}
+function renderNext(){
+  var el=document.getElementById("next");
+  if(snoozeUntil){ var s=new Date(snoozeUntil); el.textContent="⏰ Pospuesta hasta "+pad(s.getHours())+":"+pad(s.getMinutes()); return; }
+  var d=nextAlarmDate();
+  if(!d){ el.textContent=""; return; }
+  var today=new Date(), tomorrow=new Date(today.getFullYear(),today.getMonth(),today.getDate()+1);
+  var when=d.toDateString()===today.toDateString()?"hoy":d.toDateString()===tomorrow.toDateString()?"mañana":DAYNAMES[d.getDay()];
+  el.textContent="⏰ "+pad(d.getHours())+":"+pad(d.getMinutes())+" · "+when;
+}
+
+// ---- Panel / editor ----
+var editDays=[];
+function openPanel(){document.getElementById("panel").classList.add("open");renderList()}
+function closePanel(){document.getElementById("panel").classList.remove("open");cancelEdit();renderNext()}
+function newAlarm(){
+  editDays=[];renderDays();
+  document.getElementById("editor").classList.add("open");
+  document.getElementById("list").style.display="none";
+}
+function cancelEdit(){
+  document.getElementById("editor").classList.remove("open");
+  document.getElementById("list").style.display="flex";
+}
+function renderDays(){
+  var box=document.getElementById("edays"); box.innerHTML="";
+  DAYS.forEach(function(d){
+    var b=document.createElement("button");
+    b.className="day"+(editDays.indexOf(d[1])>=0?" on":""); b.textContent=d[0];
+    b.onclick=function(){var i=editDays.indexOf(d[1]); if(i>=0) editDays.splice(i,1); else editDays.push(d[1]); renderDays();};
+    box.appendChild(b);
+  });
+}
+function saveAlarm(){
+  var t=document.getElementById("etime").value; if(!t) return;
+  alarms.push({id:Date.now(),time:t,days:editDays.slice(),on:true,last:""});
+  alarms.sort(function(a,b){return a.time<b.time?-1:1});
+  persist(); cancelEdit(); renderList();
+}
+function renderList(){
+  var box=document.getElementById("list"); box.innerHTML="";
+  if(!alarms.length){box.innerHTML='<div style="color:#9aa0a6;font-size:4vmin">No hay alarmas. Pulsa "+ Nueva".</div>';return;}
+  alarms.forEach(function(a,i){
+    var row=document.createElement("div"); row.className="alarm";
+    var desc=!a.days.length?"Una vez":a.days.length===7?"Todos los días":DAYS.filter(function(d){return a.days.indexOf(d[1])>=0}).map(function(d){return DAYNAMES[d[1]]}).join(" ");
+    row.innerHTML='<div class="info"><div class="t">'+a.time+'</div><div class="d">'+desc+'</div></div>';
+    var sw=document.createElement("button"); sw.className="sw"+(a.on?" on":"");
+    sw.onclick=function(){a.on=!a.on;persist();renderList();};
+    var del=document.createElement("button"); del.className="del"; del.textContent="🗑";
+    del.onclick=function(){alarms.splice(i,1);persist();renderList();};
+    row.appendChild(sw); row.appendChild(del); box.appendChild(row);
+  });
+}
+
+// ---- Weather (Open-Meteo, sin clave) ----
+function wmo(c){
+  if(c===0)return["☀️","Despejado"];if(c<=2)return["🌤️","Poco nuboso"];if(c===3)return["☁️","Nublado"];
+  if(c<=48)return["🌫️","Niebla"];if(c<=57)return["🌦️","Llovizna"];if(c<=67)return["🌧️","Lluvia"];
+  if(c<=77)return["🌨️","Nieve"];if(c<=82)return["🌦️","Chubascos"];if(c<=86)return["🌨️","Nieve"];return["⛈️","Tormenta"];
+}
+function loadWeather(){
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+    "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4";
+  fetch(url).then(function(r){return r.json()}).then(function(d){
+    var w=wmo(d.current.weather_code);
+    document.getElementById("wicon").textContent=w[0];
+    document.getElementById("wtemp").textContent=Math.round(d.current.temperature_2m)+"°";
+    document.getElementById("wsub").textContent=CITY+" · "+w[1]+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°";
+    var f=document.getElementById("forecast"); f.innerHTML="";
+    for(var i=1;i<4;i++){
+      var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
+      var el=document.createElement("div");
+      el.innerHTML=DAYNAMES[dt.getDay()]+"<br><span style='font-size:6vmin'>"+ww[0]+"</span><br>"+Math.round(d.daily.temperature_2m_max[i])+"° / "+Math.round(d.daily.temperature_2m_min[i])+"°";
+      f.appendChild(el);
+    }
+  }).catch(function(){document.getElementById("wsub").textContent="Sin conexión para el clima"});
+}
+
+// ---- Mantener pantalla encendida ----
+function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
+
+tick(); renderNext(); loadWeather(); wake();
+setInterval(tick,1000);
+setInterval(renderNext,30000);
+setInterval(loadWeather,15*60000);
+</script>
+</body>
+</html>
