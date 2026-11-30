@@ -9,14 +9,14 @@
   html,body{margin:0;height:100%;background:#000;color:#e8eaed;font-family:system-ui,Roboto,sans-serif;overflow:hidden;user-select:none}
   body.night #main{filter:brightness(.35)}
   #main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.2vmin;padding:3vmin}
-  #time{font-size:26vmin;font-weight:300;letter-spacing:-.02em;line-height:1}
-  #date{font-size:5vmin;color:#9aa0a6;text-transform:capitalize}
-  #weather{display:flex;align-items:center;gap:3vmin;margin-top:3vmin;font-size:6vmin}
-  #wicon{font-size:11vmin}
-  #wtemp{font-size:10vmin;font-weight:300}
-  #wsub{font-size:3.6vmin;color:#9aa0a6}
-  #forecast{display:flex;gap:6vmin;margin-top:2vmin;font-size:3.6vmin;color:#9aa0a6;text-align:center}
-  #next{font-size:4vmin;color:#8ab4f8;margin-top:2vmin;min-height:5vmin}
+  #time{font-size:min(31vw,58vmin);font-weight:300;letter-spacing:-.02em;line-height:1}
+  #date{font-size:4vmin;color:#9aa0a6;text-transform:capitalize}
+  #weather{display:flex;align-items:center;gap:2vmin;margin-top:1.5vmin;font-size:3vmin}
+  #wicon{font-size:6vmin}
+  #wtemp{font-size:5.5vmin;font-weight:300}
+  #wsub{font-size:2.6vmin;color:#9aa0a6}
+  #forecast{display:flex;gap:4vmin;margin-top:1vmin;font-size:2.3vmin;color:#9aa0a6;text-align:center}
+  #next{font-size:3.4vmin;color:#8ab4f8;margin-top:1vmin;min-height:4vmin}
   #bell{position:fixed;right:3vmin;bottom:3vmin;width:12vmin;height:12vmin;border-radius:50%;border:0;background:#202124;color:#e8eaed;font-size:6vmin}
   #hint{position:fixed;left:3vmin;bottom:3vmin;font-size:2.8vmin;color:#5f6368}
   #panel{position:fixed;inset:0;background:#111;display:none;flex-direction:column;padding:3vmin;gap:2vmin;overflow:auto}
@@ -58,7 +58,7 @@
 </div>
 <div id="hint">Toca una vez para activar el sonido</div>
 <button id="bell" onclick="openPanel()">⏰</button>
- 
+
 <div id="panel">
   <div class="row"><h2>Alarmas</h2><button class="btn pri" onclick="newAlarm()">+ Nueva</button><button class="btn" onclick="closePanel()">Cerrar</button></div>
   <div id="editor">
@@ -69,24 +69,24 @@
   </div>
   <div id="list" style="display:flex;flex-direction:column;gap:2vmin"></div>
 </div>
- 
+
 <div id="ring">
   <div id="ringtime">--:--</div>
   <div id="ringlabel">Alarma</div>
   <div class="row"><button class="btn" onclick="snooze()">Posponer 9 min</button><button class="btn pri" onclick="stopRing()">Detener</button></div>
 </div>
- 
+
 <script>
 // ---- Config ----
 var LAT=36.595, LON=-4.637, CITY="Mijas", SNOOZE_MIN=9;
 var DAYS=[["L",1],["M",2],["X",3],["J",4],["V",5],["S",6],["D",0]];
 var DAYNAMES={0:"Dom",1:"Lun",2:"Mar",3:"Mié",4:"Jue",5:"Vie",6:"Sáb"};
- 
+
 // ---- Storage ----
 var alarms=[];
 try{alarms=JSON.parse(localStorage.getItem("alarms")||"[]")}catch(e){}
 function persist(){try{localStorage.setItem("alarms",JSON.stringify(alarms))}catch(e){}}
- 
+
 // ---- Audio ----
 var ctx=null, audioOK=false, beepTimer=null, ringVol=0.05;
 function armAudio(){
@@ -114,7 +114,7 @@ function beep(){
   });
   ringVol=Math.min(1,ringVol+0.1);
 }
- 
+
 // ---- Ringing ----
 var ringing=null, snoozeUntil=0, snoozedAlarm=null;
 function startRing(a){
@@ -135,7 +135,7 @@ function snooze(){
   document.getElementById("ring").classList.remove("open");
   snoozedAlarm=a; snoozeUntil=Date.now()+SNOOZE_MIN*60000; renderNext();
 }
- 
+
 // ---- Alarm checking ----
 function pad(n){return (n<10?"0":"")+n}
 function check(){
@@ -151,7 +151,7 @@ function check(){
     persist(); renderList(); startRing(a); return;
   }
 }
- 
+
 // ---- Clock ----
 function tick(){
   var n=new Date();
@@ -183,7 +183,7 @@ function renderNext(){
   var when=d.toDateString()===today.toDateString()?"hoy":d.toDateString()===tomorrow.toDateString()?"mañana":DAYNAMES[d.getDay()];
   el.textContent="⏰ "+pad(d.getHours())+":"+pad(d.getMinutes())+" · "+when;
 }
- 
+
 // ---- Panel / editor ----
 var editDays=[];
 function openPanel(){document.getElementById("panel").classList.add("open");renderList()}
@@ -226,7 +226,7 @@ function renderList(){
     row.appendChild(sw); row.appendChild(del); box.appendChild(row);
   });
 }
- 
+
 // ---- Weather (Open-Meteo, sin clave) ----
 function wmo(c){
   if(c===0)return["☀️","Despejado"];if(c<=2)return["🌤️","Poco nuboso"];if(c===3)return["☁️","Nublado"];
@@ -245,16 +245,16 @@ function loadWeather(){
     for(var i=1;i<4;i++){
       var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
       var el=document.createElement("div");
-      el.innerHTML=DAYNAMES[dt.getDay()]+"<br><span style='font-size:6vmin'>"+ww[0]+"</span><br>"+Math.round(d.daily.temperature_2m_max[i])+"° / "+Math.round(d.daily.temperature_2m_min[i])+"°";
+      el.innerHTML=DAYNAMES[dt.getDay()]+"<br><span style='font-size:4vmin'>"+ww[0]+"</span><br>"+Math.round(d.daily.temperature_2m_max[i])+"° / "+Math.round(d.daily.temperature_2m_min[i])+"°";
       f.appendChild(el);
     }
   }).catch(function(){document.getElementById("wsub").textContent="Sin conexión para el clima"});
 }
- 
+
 // ---- Mantener pantalla encendida ----
 function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
- 
+
 tick(); renderNext(); loadWeather(); wake();
 setInterval(tick,1000);
 setInterval(renderNext,30000);
@@ -262,4 +262,3 @@ setInterval(loadWeather,15*60000);
 </script>
 </body>
 </html>
- 
