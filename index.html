@@ -181,6 +181,14 @@
   body.night #bell{opacity:.18}
   /* ---- Solo los grados: sin ciudad ni pronóstico ---- */
   #side{display:none}
+  /* ---- Pronóstico abajo en el centro ---- */
+  #forecast{position:fixed;left:50%;bottom:3vmin;transform:translateX(-50%);z-index:1;display:flex;flex-direction:row;gap:7vmin;margin:0;color:rgba(255,255,255,.85);text-shadow:0 1px 5px rgba(0,0,0,.65);white-space:nowrap}
+  #forecast>div{display:flex;flex-direction:column;align-items:center;gap:.4vmin}
+  #forecast .fd{font-size:3vmin;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+  #forecast .fi{font-size:5vmin;line-height:1.1}
+  #forecast .ft{font-size:3.2vmin}
+  #forecast .ft i{font-style:normal;opacity:.55;margin-left:.8vmin}
+  body.night #forecast{opacity:.55}
 </style>
 </head>
 <body>
@@ -205,9 +213,9 @@
     <div id="weather">
       <span id="wsub"></span>
     </div>
-    <div id="forecast"></div>
   </div>
 </div>
+<div id="forecast"></div>
 <div id="hint">Toca una vez para activar el sonido</div>
 <button id="bell" onclick="openPanel()" aria-label="Alarmas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v9M7.5 12h9"/></svg></button>
  
@@ -477,7 +485,7 @@ function loadWeather(){
     for(var i=1;i<4;i++){
       var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
       var el=document.createElement("div");
-      el.innerHTML=DAYNAMES[dt.getDay()]+"<br><span style='font-size:4vmin'>"+ww[0]+"</span><br>"+Math.round(d.daily.temperature_2m_max[i])+"° / "+Math.round(d.daily.temperature_2m_min[i])+"°";
+      el.innerHTML="<span class='fd'>"+DAYNAMES[dt.getDay()]+"</span><span class='fi'>"+ww[0]+"</span><span class='ft'>"+Math.round(d.daily.temperature_2m_max[i])+"°<i>"+Math.round(d.daily.temperature_2m_min[i])+"°</i></span>";
       f.appendChild(el);
     }
   }).catch(function(e){document.getElementById("wsub").textContent="Sin clima ("+((e&&e.message)||e)+")"});
