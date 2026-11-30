@@ -58,7 +58,7 @@
 </div>
 <div id="hint">Toca una vez para activar el sonido</div>
 <button id="bell" onclick="openPanel()">⏰</button>
-
+ 
 <div id="panel">
   <div class="row"><h2>Alarmas</h2><button class="btn pri" onclick="newAlarm()">+ Nueva</button><button class="btn" onclick="closePanel()">Cerrar</button></div>
   <div id="editor">
@@ -69,24 +69,24 @@
   </div>
   <div id="list" style="display:flex;flex-direction:column;gap:2vmin"></div>
 </div>
-
+ 
 <div id="ring">
   <div id="ringtime">--:--</div>
   <div id="ringlabel">Alarma</div>
   <div class="row"><button class="btn" onclick="snooze()">Posponer 9 min</button><button class="btn pri" onclick="stopRing()">Detener</button></div>
 </div>
-
+ 
 <script>
 // ---- Config ----
 var LAT=36.595, LON=-4.637, CITY="Mijas", SNOOZE_MIN=9;
 var DAYS=[["L",1],["M",2],["X",3],["J",4],["V",5],["S",6],["D",0]];
 var DAYNAMES={0:"Dom",1:"Lun",2:"Mar",3:"Mié",4:"Jue",5:"Vie",6:"Sáb"};
-
+ 
 // ---- Storage ----
 var alarms=[];
 try{alarms=JSON.parse(localStorage.getItem("alarms")||"[]")}catch(e){}
 function persist(){try{localStorage.setItem("alarms",JSON.stringify(alarms))}catch(e){}}
-
+ 
 // ---- Audio ----
 var ctx=null, audioOK=false, beepTimer=null, ringVol=0.05;
 function armAudio(){
@@ -100,22 +100,25 @@ document.addEventListener("click",armAudio,true);
 document.addEventListener("touchstart",armAudio,true);
 function beep(){
   if(!ctx) return;
-  [0,0.18,0.36,0.54].forEach(function(off){
+  var comp=ctx.createDynamicsCompressor();
+  comp.connect(ctx.destination);
+  [0,0.2,0.4,0.6,0.8].forEach(function(off,i){
     var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type="sine"; o.frequency.value=880;
+    o.type="square"; o.frequency.value=(i%2)?1200:900;
     g.gain.setValueAtTime(0,ctx.currentTime+off);
-    g.gain.linearRampToValueAtTime(ringVol,ctx.currentTime+off+0.02);
-    g.gain.linearRampToValueAtTime(0,ctx.currentTime+off+0.14);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(ctx.currentTime+off); o.stop(ctx.currentTime+off+0.16);
+    g.gain.linearRampToValueAtTime(ringVol,ctx.currentTime+off+0.01);
+    g.gain.setValueAtTime(ringVol,ctx.currentTime+off+0.13);
+    g.gain.linearRampToValueAtTime(0,ctx.currentTime+off+0.16);
+    o.connect(g); g.connect(comp);
+    o.start(ctx.currentTime+off); o.stop(ctx.currentTime+off+0.18);
   });
-  ringVol=Math.min(1,ringVol+0.05);
+  ringVol=Math.min(1,ringVol+0.1);
 }
-
+ 
 // ---- Ringing ----
 var ringing=null, snoozeUntil=0, snoozedAlarm=null;
 function startRing(a){
-  ringing=a; ringVol=0.05; armAudio();
+  ringing=a; ringVol=0.4; armAudio();
   document.getElementById("ringtime").textContent=a.time;
   document.getElementById("ringlabel").textContent="Alarma";
   document.getElementById("ring").classList.add("open");
@@ -132,7 +135,7 @@ function snooze(){
   document.getElementById("ring").classList.remove("open");
   snoozedAlarm=a; snoozeUntil=Date.now()+SNOOZE_MIN*60000; renderNext();
 }
-
+ 
 // ---- Alarm checking ----
 function pad(n){return (n<10?"0":"")+n}
 function check(){
@@ -148,7 +151,7 @@ function check(){
     persist(); renderList(); startRing(a); return;
   }
 }
-
+ 
 // ---- Clock ----
 function tick(){
   var n=new Date();
@@ -180,7 +183,7 @@ function renderNext(){
   var when=d.toDateString()===today.toDateString()?"hoy":d.toDateString()===tomorrow.toDateString()?"mañana":DAYNAMES[d.getDay()];
   el.textContent="⏰ "+pad(d.getHours())+":"+pad(d.getMinutes())+" · "+when;
 }
-
+ 
 // ---- Panel / editor ----
 var editDays=[];
 function openPanel(){document.getElementById("panel").classList.add("open");renderList()}
@@ -223,7 +226,7 @@ function renderList(){
     row.appendChild(sw); row.appendChild(del); box.appendChild(row);
   });
 }
-
+ 
 // ---- Weather (Open-Meteo, sin clave) ----
 function wmo(c){
   if(c===0)return["☀️","Despejado"];if(c<=2)return["🌤️","Poco nuboso"];if(c===3)return["☁️","Nublado"];
@@ -247,11 +250,11 @@ function loadWeather(){
     }
   }).catch(function(){document.getElementById("wsub").textContent="Sin conexión para el clima"});
 }
-
+ 
 // ---- Mantener pantalla encendida ----
 function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
-
+ 
 tick(); renderNext(); loadWeather(); wake();
 setInterval(tick,1000);
 setInterval(renderNext,30000);
@@ -259,3 +262,4 @@ setInterval(loadWeather,15*60000);
 </script>
 </body>
 </html>
+ 
