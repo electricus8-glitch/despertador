@@ -189,6 +189,8 @@
   #forecast .ft{font-size:3.2vmin}
   #forecast .ft i{font-style:normal;opacity:.55;margin-left:.8vmin}
   body.night #forecast{opacity:.55}
+  #forecast .fmsg{font-size:2.6vmin;opacity:.5}
+  select{font:inherit;font-size:3.6vmin;background:#303134;color:#fff;border:0;border-radius:2vmin;padding:1.5vmin 2vmin}
 </style>
 </head>
 <body>
@@ -224,6 +226,15 @@
   <div class="row" style="background:#202124;border-radius:3vmin;padding:2vmin 3vmin">
     <span style="font-size:3.6vmin">🔊 Volumen</span>
     <input type="range" id="vol" min="0.1" max="1" step="0.05" style="flex:1" oninput="setVol(this.value)">
+    <button class="btn" onclick="testSound()">Probar</button>
+  </div>
+  <div class="row" style="background:#202124;border-radius:3vmin;padding:2vmin 3vmin">
+    <span style="font-size:3.6vmin">🔔 Sonido</span>
+    <select id="snd" onchange="setSnd(this.value)" style="flex:1">
+      <option value="chime">Campanillas</option>
+      <option value="harp">Arpa suave</option>
+      <option value="digital">Digital</option>
+    </select>
     <button class="btn" onclick="testSound()">Probar</button>
   </div>
   <div id="editor">
@@ -266,18 +277,38 @@ function armAudio(){
 }
 document.addEventListener("click",armAudio,true);
 document.addEventListener("touchstart",armAudio,true);
+// Sonidos sintetizados: campanillas, arpa y digital (el volumen real lo marca el volumen multimedia del móvil)
+var userSnd="chime", wmaster=null;
+try{var ss=localStorage.getItem("snd"); if(ss==="chime"||ss==="harp"||ss==="digital") userSnd=ss}catch(e){}
+function setSnd(v){userSnd=v; try{localStorage.setItem("snd",v)}catch(e){}}
+var PHRASE_MS={chime:4000,harp:3600,digital:2400};
+var BELL=[[1,1,1],[2.76,.28,.5],[5.4,.1,.25]];
+var HARP=[[1,1,1],[2,.25,.6],[3,.08,.4]];
+function master(){
+  if(!wmaster){ wmaster=ctx.createDynamicsCompressor(); wmaster.connect(ctx.destination); }
+  return wmaster;
+}
+function note(f,t,v,d,parts){
+  parts.forEach(function(p){
+    var o=ctx.createOscillator(), g=ctx.createGain(), end=t+d*p[2];
+    o.type="sine"; o.frequency.value=f*p[0];
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(v*p[1],t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,end);
+    o.connect(g); g.connect(master());
+    o.start(t); o.stop(end+0.05);
+  });
+}
 function beep(){
   if(!ctx) return;
-  [523,659,784,1047].forEach(function(f,i){
-    var t=ctx.currentTime+i*0.35;
-    var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type="triangle"; o.frequency.value=f;
-    g.gain.setValueAtTime(0,t);
-    g.gain.linearRampToValueAtTime(ringVol,t+0.04);
-    g.gain.exponentialRampToValueAtTime(0.001,t+0.5);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(t); o.stop(t+0.55);
-  });
+  var t0=ctx.currentTime+0.05, v=ringVol*0.7, k;
+  if(userSnd==="harp"){
+    [261.63,329.63,392,523.25,659.25,783.99,1046.5,783.99].forEach(function(f,i){ note(f,t0+i*0.2,v,1.3,HARP); });
+  }else if(userSnd==="digital"){
+    for(k=0;k<4;k++) note(k%2?988:880,t0+k*0.22,v,0.3,[[1,1,1],[2,.35,.6]]);
+  }else{
+    [523.25,659.25,783.99,1046.5,783.99,659.25,783.99,1046.5].forEach(function(f,i){ note(f,t0+i*0.26,v,1.6,BELL); });
+  }
   ringVol=Math.min(userVol,ringVol+userVol*0.08);
 }
  
@@ -289,7 +320,7 @@ function startRing(a){
   document.getElementById("ringlabel").textContent="Alarma";
   document.getElementById("ring").classList.add("open");
   document.getElementById("panel").classList.remove("open");
-  beep(); beepTimer=setInterval(beep,2000);
+  beep(); beepTimer=setInterval(beep,PHRASE_MS[userSnd]||3600);
 }
 function stopRing(){
   clearInterval(beepTimer); beepTimer=null; ringing=null; snoozedAlarm=null; snoozeUntil=0;
@@ -374,7 +405,7 @@ function renderNext(){
  
 // ---- Panel / editor ----
 var editDays=[];
-function openPanel(){document.getElementById("vol").value=userVol;document.getElementById("panel").classList.add("open");renderList()}
+function openPanel(){document.getElementById("vol").value=userVol;document.getElementById("snd").value=userSnd;document.getElementById("panel").classList.add("open");renderList()}
 function closePanel(){document.getElementById("panel").classList.remove("open");cancelEdit();renderNext()}
 function newAlarm(){
   editDays=[];renderDays();
@@ -473,29 +504,46 @@ function renderScene(code,day){
   b.className="wbar "+(day?"day":"night")+" "+t;
   b.innerHTML=h;
 }
+var hasWx=false, wxTimer=null;
+function applyWeather(d){
+  curCode=d.current.weather_code; refreshScene();
+  document.getElementById("wtemp").textContent=Math.round(d.current.temperature_2m)+"°C";
+  var f=document.getElementById("forecast"); f.innerHTML="";
+  for(var i=1;i<4;i++){
+    var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
+    var el=document.createElement("div");
+    el.innerHTML="<span class='fd'>"+DAYNAMES[dt.getDay()]+"</span><span class='fi'>"+ww[0]+"</span><span class='ft'>"+Math.round(d.daily.temperature_2m_max[i])+"°<i>"+Math.round(d.daily.temperature_2m_min[i])+"°</i></span>";
+    f.appendChild(el);
+  }
+  hasWx=true;
+}
+// Si hay datos guardados de hace menos de 6 horas, se muestran al arrancar aunque no haya conexión todavía
+function loadCachedWx(){
+  try{
+    var c=JSON.parse(localStorage.getItem("wx")||"null");
+    if(c&&c.d&&c.d.current&&Date.now()-c.t<6*3600*1000) applyWeather(c.d);
+  }catch(e){}
+}
 function loadWeather(){
   var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
-    "&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4";
+    "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4";
   fetch(url).then(function(r){return r.json()}).then(function(d){
-    var w=wmo(d.current.weather_code);
-    curCode=d.current.weather_code; refreshScene();
-    document.getElementById("wtemp").textContent=Math.round(d.current.temperature_2m)+"°C";
-    document.getElementById("wsub").textContent=CITY+" · "+w[1]+" · "+Math.round(d.daily.temperature_2m_min[0])+"° / "+Math.round(d.daily.temperature_2m_max[0])+"°";
-    var f=document.getElementById("forecast"); f.innerHTML="";
-    for(var i=1;i<4;i++){
-      var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
-      var el=document.createElement("div");
-      el.innerHTML="<span class='fd'>"+DAYNAMES[dt.getDay()]+"</span><span class='fi'>"+ww[0]+"</span><span class='ft'>"+Math.round(d.daily.temperature_2m_max[i])+"°<i>"+Math.round(d.daily.temperature_2m_min[i])+"°</i></span>";
-      f.appendChild(el);
-    }
-  }).catch(function(e){document.getElementById("wsub").textContent="Sin clima ("+((e&&e.message)||e)+")"});
+    if(!d||!d.current||!d.daily||!d.daily.time) throw new Error("respuesta inválida");
+    try{localStorage.setItem("wx",JSON.stringify({t:Date.now(),d:d}))}catch(e){}
+    applyWeather(d);
+    clearTimeout(wxTimer);
+  }).catch(function(e){
+    // reintenta cada 30 s hasta conseguirlo (por ejemplo si el Wi-Fi tarda en conectar al arrancar)
+    clearTimeout(wxTimer); wxTimer=setTimeout(loadWeather,30000);
+    if(!hasWx) document.getElementById("forecast").innerHTML="<div class='fmsg'>Sin datos del clima, reintentando…</div>";
+  });
 }
  
 // ---- Mantener pantalla encendida ----
 function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
 document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
  
-buildDigits(); tick(); renderNext(); refreshScene(); loadWeather(); wake();
+buildDigits(); tick(); renderNext(); refreshScene(); loadCachedWx(); loadWeather(); wake();
 setInterval(refreshScene,60000);
 setInterval(tick,250);
 setInterval(renderNext,30000);
