@@ -121,7 +121,8 @@
   #wbar.wbar{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto;flex:none;border-radius:0;box-shadow:none;z-index:0;font-size:1vmin;overflow:hidden}
   #main{position:relative;z-index:1;background:transparent}
   #panel,#ring,.flash{top:0;left:0;right:0;bottom:0}
-  #bell,#hint{z-index:5}
+  #bell,#dbg,#hint{z-index:5}
+  #dbgpanel{z-index:18}
   #panel{z-index:20}
   #ring{z-index:30}
   body.night #wbar{filter:brightness(.45)}
@@ -175,10 +176,20 @@
   #next{width:5vmin;height:5vmin;min-height:0;margin-top:2.5vmin;color:#fff;opacity:.28;transition:opacity .4s,color .4s,filter .4s}
   #next svg{width:100%;height:100%;display:block}
   #next.on{opacity:1;color:#ffd98a;filter:drop-shadow(0 0 1.2vmin rgba(255,200,100,.75))}
-  #bell{width:12vmin;height:12vmin;padding:3vmin;background:none;border:0;border-radius:50%;color:#fff;opacity:.3;transition:opacity .3s}
-  #bell svg{width:100%;height:100%;display:block}
-  #bell:active{opacity:.8}
-  body.night #bell{opacity:.18}
+  #bell,#dbg{width:12vmin;height:12vmin;padding:3vmin;background:none;border:0;border-radius:50%;color:#fff;opacity:.34;transition:opacity .3s,color .3s,background .3s}
+  #bell svg,#dbg svg{width:100%;height:100%;display:block}
+  #bell:active,#dbg:active{opacity:.85}
+  body.night #bell,body.night #dbg{opacity:.2}
+  body.isday #bell,body.isday #dbg{color:rgba(15,28,46,.76);opacity:.82;text-shadow:none}
+  body.isday #bell:active,body.isday #dbg:active{background:rgba(15,28,46,.12);opacity:1}
+  #dbg{position:fixed;right:15vmin;bottom:3vmin}
+  #dbgpanel{position:fixed;right:3vmin;bottom:17vmin;background:rgba(24,25,28,.95);border:1px solid rgba(255,255,255,.16);border-radius:3vmin;padding:2.5vmin;display:none;flex-direction:column;gap:2vmin;min-width:44vmin;box-shadow:0 1vmin 3vmin rgba(0,0,0,.55)}
+  #dbgpanel.open{display:flex}
+  .dbg-row{display:flex;flex-direction:column;gap:.8vmin}
+  .dbg-lbl{font-size:2.6vmin;color:#9aa0a6}
+  .dbg-opts{display:flex;flex-wrap:wrap;gap:1vmin}
+  .dbg-opt{background:#303134;color:#e8eaed;border:0;border-radius:2vmin;padding:1.2vmin 2.2vmin;font-size:2.8vmin}
+  .dbg-opt.on{background:#8ab4f8;color:#000;font-weight:600}
   /* ---- Solo los grados: sin ciudad ni pronóstico ---- */
   #side{display:none}
   /* ---- Pronóstico abajo en el centro ---- */
@@ -270,7 +281,18 @@
 </div>
 <div id="forecast"></div>
 <div id="hint">Toca una vez para activar el sonido</div>
+<button id="dbg" onclick="toggleDbg(event)" aria-label="Probar clima y día/noche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 <button id="bell" onclick="openPanel()" aria-label="Alarmas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v9M7.5 12h9"/></svg></button>
+<div id="dbgpanel">
+  <div class="dbg-row">
+    <span class="dbg-lbl">Clima</span>
+    <div class="dbg-opts" id="dbg-scenes"></div>
+  </div>
+  <div class="dbg-row">
+    <span class="dbg-lbl">Momento</span>
+    <div class="dbg-opts" id="dbg-times"></div>
+  </div>
+</div>
  
 <div id="panel">
   <div class="row"><h2>Alarmas</h2><button class="btn pri" onclick="newAlarm()">+ Nueva</button><button class="btn" onclick="closePanel()">Cerrar</button></div>
@@ -522,6 +544,55 @@ var curCode=0, lastScene="";
 var QS=(window.location&&location.search)||"";
 var FORCE_SCENE=(QS.match(/scene=(\w+)/)||[])[1], FORCE_TIME=(QS.match(/time=(\w+)/)||[])[1];
 var FCODES={clear:0,partly:2,cloudy:3,fog:45,rain:63,snow:73,storm:95};
+var SCENE_LIST=[
+  ["auto","Auto"],
+  ["clear","Despejado"],
+  ["partly","Poco nuboso"],
+  ["cloudy","Nublado"],
+  ["fog","Niebla"],
+  ["rain","Lluvia"],
+  ["snow","Nieve"],
+  ["storm","Tormenta"]
+];
+var TIME_LIST=[["auto","Auto"],["day","Día"],["night","Noche"]];
+function toggleDbg(ev){
+  if(ev) ev.stopPropagation();
+  var p=document.getElementById("dbgpanel");
+  p.classList.toggle("open");
+  if(p.classList.contains("open")) renderDbg();
+}
+function renderDbg(){
+  var scBox=document.getElementById("dbg-scenes"), tmBox=document.getElementById("dbg-times");
+  scBox.innerHTML=""; tmBox.innerHTML="";
+  SCENE_LIST.forEach(function(item){
+    var b=document.createElement("button");
+    var active=(item[0]==="auto"&&!FORCE_SCENE)||FORCE_SCENE===item[0];
+    b.className="dbg-opt"+(active?" on":"");
+    b.textContent=item[1];
+    b.onclick=function(e){
+      e.stopPropagation();
+      FORCE_SCENE=item[0]==="auto"?undefined:item[0];
+      lastScene=""; refreshScene(); renderDbg();
+    };
+    scBox.appendChild(b);
+  });
+  TIME_LIST.forEach(function(item){
+    var b=document.createElement("button");
+    var active=(item[0]==="auto"&&!FORCE_TIME)||FORCE_TIME===item[0];
+    b.className="dbg-opt"+(active?" on":"");
+    b.textContent=item[1];
+    b.onclick=function(e){
+      e.stopPropagation();
+      FORCE_TIME=item[0]==="auto"?undefined:item[0];
+      lastScene=""; refreshScene(); renderDbg();
+    };
+    tmBox.appendChild(b);
+  });
+}
+document.addEventListener("click",function(e){
+  var p=document.getElementById("dbgpanel"), b=document.getElementById("dbg");
+  if(p.classList.contains("open")&&!p.contains(e.target)&&!b.contains(e.target)) p.classList.remove("open");
+});
 function refreshScene(){
   var code=(FORCE_SCENE&&FCODES[FORCE_SCENE]!==undefined)?FCODES[FORCE_SCENE]:curCode;
   var day=FORCE_TIME?(FORCE_TIME==="day"):isDayLocal(new Date()), key=wtype(code)+(day?"d":"n");
