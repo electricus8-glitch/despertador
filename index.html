@@ -607,4 +607,74 @@ function renderScene(code,day){
   if(t==="clear"||t==="partly"||t==="cloudy"||t==="fog"||t==="rain"){
     if(day){
       if(t==="clear"||t==="partly") h+='<div class="sunglow"></div>';
-      h+='<div class="sun
+      h+='<div class="sun"><div class="rays"></div><div class="disc"></div></div>';
+    }else{
+      h+='<div class="moon"></div>';
+      if(t==="clear"||t==="partly"){
+        h+='<i class="shoot"></i>';
+        for(i=0;i<36;i++){
+          s=rnd(.4,1.15).toFixed(2);
+          h+='<i class="star" style="left:'+rnd(1,99).toFixed(1)+'%;top:'+rnd(2,85).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(2,4.5).toFixed(1)+'s;animation-delay:-'+rnd(0,3).toFixed(1)+'s"></i>';
+        }
+      }
+    }
+  }
+  if(t==="fog") h+=fogLayer(day);
+  if(t==="rain"||t==="storm") for(i=0;i<75;i++) h+='<i class="drop" style="left:'+rnd(5,112).toFixed(1)+'%;animation-duration:'+rnd(.55,.95).toFixed(2)+'s;animation-delay:-'+rnd(0,1).toFixed(2)+'s"></i>';
+  if(t==="snow") for(i=0;i<45;i++){
+    s=rnd(.8,2).toFixed(1);
+    h+='<i class="flake" style="left:'+rnd(0,100).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(6,11).toFixed(1)+'s;animation-delay:-'+rnd(0,11).toFixed(1)+'s"></i>';
+  }
+  h+=cloudLayer(t,day);
+  if(t==="storm") h+='<div class="flash"></div>';
+  var b=document.getElementById("wbar");
+  b.className="wbar "+(day?"day":"night")+" "+t;
+  b.innerHTML=h;
+}
+var hasWx=false, wxTimer=null;
+function applyWeather(d){
+  curCode=d.current.weather_code; refreshScene();
+  document.getElementById("wtemp").textContent=Math.round(d.current.temperature_2m)+"°C · "+wmo(curCode)[1];
+  var f=document.getElementById("forecast"); f.innerHTML="";
+  for(var i=1;i<4;i++){
+    var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
+    var el=document.createElement("div");
+    el.innerHTML="<span class='fd'>"+DAYNAMES[dt.getDay()]+"</span><span class='fi'>"+ww[0]+"</span><span class='ft'>"+Math.round(d.daily.temperature_2m_max[i])+"°<i>"+Math.round(d.daily.temperature_2m_min[i])+"°</i></span>";
+    f.appendChild(el);
+  }
+  hasWx=true;
+}
+// Si hay datos guardados de hace menos de 6 horas, se muestran al arrancar aunque no haya conexión todavía
+function loadCachedWx(){
+  try{
+    var c=JSON.parse(localStorage.getItem("wx")||"null");
+    if(c&&c.d&&c.d.current&&Date.now()-c.t<6*3600*1000) applyWeather(c.d);
+  }catch(e){}
+}
+function loadWeather(){
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+    "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4";
+  fetch(url).then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.current||!d.daily||!d.daily.time) throw new Error("respuesta inválida");
+    try{localStorage.setItem("wx",JSON.stringify({t:Date.now(),d:d}))}catch(e){}
+    applyWeather(d);
+    clearTimeout(wxTimer);
+  }).catch(function(e){
+    // reintenta cada 30 s hasta conseguirlo (por ejemplo si el Wi-Fi tarda en conectar al arrancar)
+    clearTimeout(wxTimer); wxTimer=setTimeout(loadWeather,30000);
+    if(!hasWx) document.getElementById("forecast").innerHTML="<div class='fmsg'>Sin datos del clima, reintentando…</div>";
+  });
+}
+ 
+// ---- Mantener pantalla encendida ----
+function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
+ 
+buildDigits(); tick(); renderNext(); refreshScene(); loadCachedWx(); loadWeather(); wake();
+setInterval(refreshScene,60000);
+setInterval(tick,250);
+setInterval(renderNext,30000);
+setInterval(loadWeather,15*60000);
+</script>
+</body>
+</html>
