@@ -39,46 +39,21 @@
   #wsub{font-size:2.2vmin;color:#9aa0a6}
   .wbar{position:relative;flex:1;min-width:0;height:10em;font-size:1vmin;border-radius:10em;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);background:linear-gradient(#3d9bff,#9fd4ff)}
   .wbar>*{position:absolute}
-  .wbar.day.clear{background:linear-gradient(#3d9bff,#9fd4ff)}
-  .wbar.day.partly{background:linear-gradient(#4aa3f5,#a8d6f7)}
-  .wbar.day.cloudy{background:linear-gradient(#7f95aa,#b9c5d0)}
-  .wbar.day.rain{background:linear-gradient(#4a5a6c,#7d8996)}
-  .wbar.day.snow{background:linear-gradient(#8fa4b8,#cbd7e3)}
-  .wbar.day.fog{background:linear-gradient(#97a3ad,#c5ccd2)}
-  .wbar.day.storm{background:linear-gradient(#2a2e39,#4b5061)}
-  .wbar.night.clear,.wbar.night.partly{background:linear-gradient(#08112a,#1d2d57)}
-  .wbar.night.cloudy{background:linear-gradient(#141b2b,#2a3447)}
-  .wbar.night.rain{background:linear-gradient(#10161f,#2b3542)}
-  .wbar.night.snow{background:linear-gradient(#1b2433,#3b4a5e)}
-  .wbar.night.fog{background:linear-gradient(#1c2229,#3a434c)}
-  .wbar.night.storm{background:linear-gradient(#0c0e14,#232634)}
   .sun{left:16%;top:50%;width:5.5em;height:5.5em;margin-top:-2.75em;border-radius:50%;background:#ffd54f;box-shadow:0 0 1.6em #ffb300;animation:pulse 3s ease-in-out infinite}
   .sun::before{content:"";position:absolute;inset:-1.3em;border-radius:50%;border:.5em dotted rgba(255,224,130,.9);animation:spin 14s linear infinite}
   .moon{left:16%;top:50%;width:5em;height:5em;margin-top:-2.5em;border-radius:50%;box-shadow:inset -1.5em 0 0 0 #f4efcf;animation:pulse 5s ease-in-out infinite}
   .star{width:.5em;height:.5em;border-radius:50%;background:#fff;animation:twinkle 2.4s ease-in-out infinite}
-  .s1{left:50%;top:22%}.s2{left:68%;top:60%;animation-delay:.6s}.s3{left:82%;top:28%;animation-delay:1.2s}.s4{left:40%;top:74%;animation-delay:1.8s}.s5{left:92%;top:66%;animation-delay:.3s}
-  .cloud{width:5.5em;height:2.2em;border-radius:2em;background:#fff;top:42%;left:-45%;animation:drift 16s linear infinite}
-  .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
-  .cloud::before{width:2.6em;height:2.6em;left:.7em;top:-1.4em}
-  .cloud::after{width:2em;height:2em;left:2.8em;top:-.9em}
-  .cloud.c2{top:22%;animation-duration:22s;animation-delay:-9s}
-  .cloud.c3{top:58%;animation-duration:19s;animation-delay:-14s}
-  .wbar.night .cloud{background:#8793a8}
-  .wbar.rain .cloud,.wbar.snow .cloud{background:#b7c0cb}
-  .wbar.night.rain .cloud,.wbar.night.snow .cloud{background:#5f6a7b}
-  .wbar.storm .cloud{background:#7c8394}
-  .drop{width:.35em;height:1.8em;border-radius:.3em;background:linear-gradient(transparent,#9ad0ff);top:-30%;animation:fall .7s linear infinite}
+  .drop{width:.38em;height:6.5em;border-radius:1em;background:linear-gradient(rgba(185,225,255,0),rgba(195,230,255,.82));top:-14%;transform:rotate(14deg);animation:fall-slant .75s linear infinite}
   .flake{width:.8em;height:.8em;border-radius:50%;background:#fff;top:-25%;animation:snowfall 3.5s linear infinite}
-  .band{height:1.1em;width:60%;border-radius:1em;background:rgba(255,255,255,.45);left:-10%;animation:bandmove 7s ease-in-out infinite alternate}
+  .foglayer{border-radius:50%;filter:blur(4.5em);pointer-events:none;animation:fogdrift 22s ease-in-out infinite alternate}
   .flash{inset:0;background:#fff;opacity:0;animation:flash 6s infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
-  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
-  @keyframes drift{from{left:-45%}to{left:105%}}
-  @keyframes fall{from{top:-30%;opacity:1}to{top:105%;opacity:.7}}
-  @keyframes snowfall{0%{top:-25%;transform:translateX(0)}50%{transform:translateX(1em)}100%{top:105%;transform:translateX(0)}}
-  @keyframes bandmove{from{left:-10%}to{left:50%}}
-  @keyframes flash{0%,91%,100%{opacity:0}93%{opacity:.8}95%{opacity:.1}97%{opacity:.7}}
+  @keyframes twinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  @keyframes fall-slant{0%{transform:translate3d(0,-15vh,0) rotate(14deg);opacity:0}15%{opacity:.95}100%{transform:translate3d(-28vmin,115vh,0) rotate(14deg);opacity:.65}}
+  @keyframes snowfall{0%{top:-6%;transform:translateX(0)}50%{transform:translateX(4em)}100%{top:104%;transform:translateX(0)}}
+  @keyframes fogdrift{0%{transform:translate3d(-12%,0,0) scale(1)}100%{transform:translate3d(14%,-3%,0) scale(1.08)}}
+  @keyframes flash{0%,91%,100%{opacity:0}93%{opacity:.75}95%{opacity:.12}97%{opacity:.65}}
   #forecast{display:flex;flex-direction:column;gap:1.5vmin;font-size:2.2vmin;color:#9aa0a6;text-align:center}
   @media (orientation:portrait){
     #main{flex-direction:column}
@@ -125,62 +100,29 @@
   #dbgpanel{z-index:18}
   #panel{z-index:20}
   #ring{z-index:30}
-  body.night #wbar{filter:brightness(.45)}
+  body.night #wbar{filter:brightness(.92)}
   #wrow{width:auto;justify-content:center}
   #wtemp{font-size:5vmin;font-weight:300}
   #date,#next,#side{text-shadow:0 1px 5px rgba(0,0,0,.65)}
   #date{color:rgba(255,255,255,.8)}
   #wsub,#forecast{color:#dfe6ea}
-  .wbar.day.clear{background:linear-gradient(#1c5fae,#4f9bd6)}
-  .wbar.day.partly{background:linear-gradient(#2a6aa8,#6a9fc4)}
-  .wbar.day.cloudy{background:linear-gradient(#4c5d6e,#7a8a99)}
-  .wbar.day.rain{background:linear-gradient(#2f3b49,#566676)}
-  .wbar.day.snow{background:linear-gradient(#5a6c80,#8fa2b5)}
-  .wbar.day.fog{background:linear-gradient(#667078,#8f989f)}
-  .wbar.day.storm{background:linear-gradient(#1a1d27,#3a3f50)}
-  .wbar.night.clear,.wbar.night.partly{background:linear-gradient(#0b1a40,#25458a)}
-  .wbar.night.cloudy{background:linear-gradient(#0d121d,#1f283a)}
-  .wbar.night.rain{background:linear-gradient(#090d14,#1c2530)}
-  .wbar.night.snow{background:linear-gradient(#121a27,#2b384b)}
-  .wbar.night.fog{background:linear-gradient(#12171c,#2a3238)}
-  .wbar.night.storm{background:linear-gradient(#05060a,#1a1c28)}
-  .sun{left:7%;top:12%;margin:0;width:20em;height:20em;background:radial-gradient(circle,#fff3b0,#ffd54f 60%,#ffb300);box-shadow:0 0 10em 4em rgba(255,190,50,.45);animation:pulse 5s ease-in-out infinite}
-  .sun::before{top:-5em;left:-5em;right:-5em;bottom:-5em;border:1em dotted rgba(255,230,150,.55);animation:spin 40s linear infinite}
-  .moon{left:7%;top:12%;margin:0;width:18em;height:18em;box-shadow:inset -6em 0 0 0 #f4efcf;filter:drop-shadow(0 0 3em rgba(255,255,210,.35));animation:pulse 8s ease-in-out infinite}
-  .cloud{width:36em;height:12em;border-radius:12em;top:10%;left:-50%;opacity:.5;animation:drift 60s linear infinite}
-  .cloud::before{width:17em;height:17em;left:4em;top:-9em}
-  .cloud::after{width:13em;height:13em;left:17em;top:-6em}
-  .cloud.c1{top:8%;animation-duration:62s;animation-delay:-20s}
-  .cloud.c2{top:30%;animation-duration:80s;animation-delay:-50s}
-  .cloud.c3{top:54%;animation-duration:70s;animation-delay:-35s}
-  .cloud.c4{top:72%;animation-duration:90s;animation-delay:-65s}
-  .wbar.storm .cloud{opacity:.6}
-  .drop{width:.45em;height:7em;border-radius:.4em;background:linear-gradient(transparent,rgba(170,215,255,.75));top:-12%;animation:fall .8s linear infinite}
-  .flake{background:rgba(255,255,255,.85);animation:snowfall 8s linear infinite}
-  .band{height:9em;width:80%;border-radius:9em;background:rgba(255,255,255,.18);filter:blur(1.2em);animation:bandmove 14s ease-in-out infinite alternate}
-  @keyframes snowfall{0%{top:-6%;transform:translateX(0)}50%{transform:translateX(4em)}100%{top:104%;transform:translateX(0)}}
-  @keyframes bandmove{from{left:-30%}to{left:30%}}
-  /* ---- Noche suave tipo app de reloj ---- */
-  .wbar.night.clear,.wbar.night.partly{background:linear-gradient(#070e26,#172c5e)}
-  .moon{left:8%;top:10%;width:19em;height:19em;box-shadow:inset -6.5em 0 0 0 #f4efcf;filter:drop-shadow(0 0 4em rgba(255,255,210,.45));animation:pulse 8s ease-in-out infinite}
-  .star{background:#fff;box-shadow:0 0 .8em rgba(255,255,255,.7);animation:twinkle 3s ease-in-out infinite}
-  @keyframes twinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  .moon{left:8%;top:10%;margin:0;width:18em;height:18em;border-radius:50%;background:radial-gradient(circle at 68% 36%,#fffef0 0,#f5efd0 62%,#d7cfa8 100%);box-shadow:inset -5.5em 0 0 0 #f4efcf,0 0 4em rgba(235,235,205,.32);animation:pulse 8s ease-in-out infinite}
+  .star{background:#fff;box-shadow:0 0 .8em rgba(255,255,255,.75);animation:twinkle 3s ease-in-out infinite}
   .shoot{width:14em;height:.25em;left:25%;top:10%;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;transform:rotate(28deg);animation:shoot 16s ease-in 4s infinite}
   @keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(28deg)}2%{opacity:.9}8%{opacity:0;transform:translate(40em,22em) rotate(28deg)}100%{opacity:0;transform:translate(40em,22em) rotate(28deg)}}
   /* ---- Fecha en números y temperatura arriba a la derecha de la hora ---- */
   #cw{display:flex;flex-direction:column;align-items:stretch}
   #topline{display:flex;justify-content:space-between;align-items:baseline;gap:2.5vmin;font-size:4vmin;margin-bottom:.5vmin;color:rgba(255,255,255,.85);white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.65)}
   #topline #wtemp{font-size:inherit;font-weight:400}
-  /* ---- Fondo negro de noche, icono de alarma e icono de añadir discretos ---- */
-  .wbar.night.clear,.wbar.night.partly,.wbar.night.cloudy,.wbar.night.rain,.wbar.night.snow,.wbar.night.fog,.wbar.night.storm{background:#000}
+  /* ---- Icono de alarma e icono de añadir ---- */
   #next{width:5vmin;height:5vmin;min-height:0;margin-top:2.5vmin;color:#fff;opacity:.28;transition:opacity .4s,color .4s,filter .4s}
   #next svg{width:100%;height:100%;display:block}
   #next.on{opacity:1;color:#ffd98a;filter:drop-shadow(0 0 1.2vmin rgba(255,200,100,.75))}
-  #bell,#dbg{width:12vmin;height:12vmin;padding:3vmin;background:none;border:0;border-radius:50%;color:#fff;opacity:.34;transition:opacity .3s,color .3s,background .3s}
+  #bell,#dbg{width:12vmin;height:12vmin;padding:3vmin;background:none;border:0;border-radius:50%;color:#fff;opacity:.36;transition:opacity .3s,color .3s,background .3s}
   #bell svg,#dbg svg{width:100%;height:100%;display:block}
   #bell:active,#dbg:active{opacity:.85}
-  body.night #bell,body.night #dbg{opacity:.2}
-  body.isday #bell,body.isday #dbg{color:rgba(15,28,46,.76);opacity:.82;text-shadow:none}
+  body.night #bell,body.night #dbg{opacity:.28}
+  body.isday #bell,body.isday #dbg{color:rgba(15,28,46,.78);opacity:.86;text-shadow:none}
   body.isday #bell:active,body.isday #dbg:active{background:rgba(15,28,46,.12);opacity:1}
   #dbg{position:fixed;right:15vmin;bottom:3vmin}
   #dbgpanel{position:fixed;right:3vmin;bottom:17vmin;background:rgba(24,25,28,.95);border:1px solid rgba(255,255,255,.16);border-radius:3vmin;padding:2.5vmin;display:none;flex-direction:column;gap:2vmin;min-width:44vmin;box-shadow:0 1vmin 3vmin rgba(0,0,0,.55)}
@@ -199,22 +141,29 @@
   #forecast .fi{font-size:5vmin;line-height:1.1}
   #forecast .ft{font-size:3.2vmin}
   #forecast .ft i{font-style:normal;opacity:.55;margin-left:.8vmin}
-  body.night #forecast{opacity:.55}
+  body.night #forecast{opacity:.72}
   #forecast .fmsg{font-size:2.6vmin;opacity:.5}
   select{font:inherit;font-size:3.6vmin;background:#303134;color:#fff;border:0;border-radius:2vmin;padding:1.5vmin 2vmin}
  
   /* ================= DÍA ================= */
-  /* Cielos más suaves y con degradado */
   .wbar.day.clear{background:linear-gradient(#2f7fc8,#5ea7de 55%,#a9d6f2)}
   .wbar.day.partly{background:linear-gradient(#3a82c2,#7fb4dc 60%,#bcdcf0)}
-  .wbar.day.cloudy{background:linear-gradient(#5b7184,#8da0b1 60%,#b8c5cf)}
-  .wbar.day.rain{background:linear-gradient(#3b4a5a,#5f7081 60%,#8696a4)}
+  .wbar.day.cloudy{background:linear-gradient(#586e82,#889cab 55%,#b8c6d1)}
+  .wbar.day.rain{background:linear-gradient(#384757,#5b6c7d 58%,#8394a3)}
   .wbar.day.snow{background:linear-gradient(#6f8399,#a2b3c4 60%,#d2dce6)}
-  .wbar.day.fog{background:linear-gradient(#78838c,#a4adb4 60%,#c9cfd4)}
+  .wbar.day.fog{background:linear-gradient(#7c8994,#a8b3bc 58%,#cfd6dc)}
   .wbar.day.storm{background:linear-gradient(#1c2029,#3a4152 60%,#596175)}
-  /* Neblina luminosa en el horizonte */
   .wbar.day.clear::after,.wbar.day.partly::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.22))}
  
+  /* ================= NOCHE ================= */
+  .wbar.night.clear{background:linear-gradient(#050b1d,#0e1e42 58%,#1b3568)}
+  .wbar.night.partly{background:linear-gradient(#070e24,#132449 58%,#223b6b)}
+  .wbar.night.cloudy{background:linear-gradient(#090d16,#171f2e 58%,#263246)}
+  .wbar.night.rain{background:linear-gradient(#060910,#111926 58%,#1e2a3b)}
+  .wbar.night.snow{background:linear-gradient(#0b121e,#1b283b 58%,#2f4159)}
+  .wbar.night.fog{background:linear-gradient(#0d1218,#1d2631 58%,#313d4a)}
+  .wbar.night.storm{background:linear-gradient(#05060b,#121622 58%,#23293a)}
+
   /* Sol: disco con degradado, halo que respira y rayos que giran despacio */
   .sunglow{left:-18em;top:-28em;width:90em;height:90em;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.6),rgba(255,240,180,.4) 12%,rgba(255,240,180,.2) 28%,rgba(255,240,180,.08) 46%,rgba(255,240,180,0) 66%);animation:sunpulse 9s ease-in-out infinite}
   .sun{left:7%;top:7%;width:24em;height:24em;margin:0;background:none;box-shadow:none;border-radius:0;animation:none}
@@ -224,7 +173,7 @@
   .sun .rays{left:-14em;top:-14em;width:52em;height:52em;background:repeating-conic-gradient(rgba(255,246,196,.34) 0 5deg,rgba(255,246,196,0) 5deg 15deg);-webkit-mask-image:radial-gradient(circle,transparent 8em,#000 14em,transparent 26em);mask-image:radial-gradient(circle,transparent 8em,#000 14em,transparent 26em);animation:spin 150s linear infinite}
   @keyframes sunpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.045);opacity:.93}}
  
-  /* Nubes esponjosas con sombra propia por debajo; se mueven con transform (suave en móviles viejos) */
+  /* Nubes esponjosas de día con volumen */
   .cl{left:0;width:44em;height:24em;
     background:
       radial-gradient(circle at 20% 62.5%,#fff 4.2em,rgba(255,255,255,0) 5.2em),
@@ -238,15 +187,33 @@
       radial-gradient(circle at 83% 75.8%,rgba(120,155,200,.5) 4em,rgba(120,155,200,0) 5.2em),
       radial-gradient(ellipse 17em 5em at 50% 78%,rgba(120,155,200,.45) 55%,rgba(120,155,200,0));
     transform:translate3d(-80vmin,0,0);animation:cldrift 120s linear infinite;will-change:transform}
+
+  /* Nubes de noche con volumen: luz azul plateada arriba y sombra profunda abajo */
+  .cln{left:0;width:46em;height:25em;
+    background:
+      radial-gradient(circle at 21% 61%,rgba(195,214,242,.78) 4.1em,rgba(195,214,242,0) 5.4em),
+      radial-gradient(circle at 42% 40%,rgba(212,226,248,.86) 6.5em,rgba(212,226,248,0) 8em),
+      radial-gradient(circle at 65% 49%,rgba(186,206,236,.76) 5.6em,rgba(186,206,236,0) 7em),
+      radial-gradient(circle at 83% 65%,rgba(166,188,220,.65) 4em,rgba(166,188,220,0) 5.2em),
+      radial-gradient(ellipse 17.5em 5.2em at 50% 68%,rgba(175,196,228,.68) 55%,rgba(175,196,228,0)),
+      radial-gradient(circle at 21% 72%,rgba(18,28,46,.82) 4.4em,rgba(18,28,46,0) 5.8em),
+      radial-gradient(circle at 42% 52%,rgba(15,24,40,.85) 6.8em,rgba(15,24,40,0) 8.4em),
+      radial-gradient(circle at 65% 60%,rgba(16,25,42,.82) 5.8em,rgba(16,25,42,0) 7.4em),
+      radial-gradient(ellipse 18em 5.5em at 50% 79%,rgba(10,16,28,.88) 58%,rgba(10,16,28,0));
+    transform:translate3d(-80vmin,0,0);animation:cldrift 130s linear infinite;will-change:transform}
+
   @keyframes cldrift{from{transform:translate3d(-80vmin,0,0)}to{transform:translate3d(112vw,0,0)}}
-  .wbar.cloudy .cl{-webkit-filter:brightness(.92);filter:brightness(.92)}
-  .wbar.rain .cl{-webkit-filter:brightness(.68);filter:brightness(.68)}
-  .wbar.snow .cl{-webkit-filter:brightness(.9);filter:brightness(.9)}
-  .wbar.storm .cl{-webkit-filter:brightness(.5);filter:brightness(.5)}
-  .wbar.day .drop{background:linear-gradient(rgba(190,225,255,0),rgba(200,230,255,.85))}
-  .wbar.day .flake{background:#fff;box-shadow:0 0 .6em rgba(255,255,255,.8)}
+  .wbar.cloudy .cl,.wbar.cloudy .cln{-webkit-filter:brightness(.94);filter:brightness(.94)}
+  .wbar.rain .cl{-webkit-filter:brightness(.72);filter:brightness(.72)}
+  .wbar.night.rain .cln{-webkit-filter:brightness(.78);filter:brightness(.78)}
+  .wbar.snow .cl,.wbar.snow .cln{-webkit-filter:brightness(.95);filter:brightness(.95)}
+  .wbar.storm .cl{-webkit-filter:brightness(.55);filter:brightness(.55)}
+  .wbar.night.storm .cln{-webkit-filter:brightness(.65);filter:brightness(.65)}
+  .wbar.day .drop{background:linear-gradient(rgba(205,232,255,0),rgba(220,240,255,.88))}
+  .wbar.night .drop{background:linear-gradient(rgba(150,195,245,0),rgba(175,215,255,.78))}
+  .wbar.day .flake,.wbar.night .flake{background:#fff;box-shadow:0 0 .6em rgba(255,255,255,.8)}
  
-  /* Reloj de día: tarjetas azul-grisáceo suaves (antes casi negras) para que no choquen con el cielo */
+  /* Reloj de día: tarjetas azul-grisáceo suaves para que no choquen con el cielo */
   body.isday .half,body.isday .flap{background:#3b5f88;color:#f3f8fd}
   body.isday .bottom,body.isday .fbot{background:#33527a}
   body.isday .digit::after{background:rgba(12,28,50,.4)}
@@ -606,16 +573,24 @@ function wtype(c){
   if(c<=82)return"rain";if(c<=86)return"snow";return"storm";
 }
 function rnd(a,b){return a+Math.random()*(b-a)}
-// Nubes de día: esponjosas, de distintos tamaños y velocidades (más lentas = más lejanas)
-function dayClouds(t){
-  var n={partly:5,cloudy:10,rain:9,snow:8,storm:9}[t]||0, h="", i, dur, sc;
+// Nubes esponjosas con volumen y distintas velocidades (más lentas = más lejanas)
+function cloudLayer(t,day){
+  var n={partly:5,cloudy:11,rain:9,snow:8,storm:9}[t]||0, h="", i, dur, sc;
+  var cls=day?"cl":"cln";
   for(i=0;i<n;i++){
-    sc=(t==="partly"?rnd(.7,1.2):rnd(.9,1.7));
-    dur=rnd(80,170);
-    h+='<div class="cl" style="top:'+rnd(-4,66).toFixed(1)+'%;font-size:'+(sc).toFixed(2)+'vmin;opacity:'+rnd(.78,1).toFixed(2)+
+    sc=(t==="partly"?rnd(.75,1.25):rnd(.92,1.72));
+    dur=rnd(85,175);
+    h+='<div class="'+cls+'" style="top:'+rnd(-6,64).toFixed(1)+'%;font-size:'+(sc).toFixed(2)+'vmin;opacity:'+rnd(day?.78:.72,day?1:.96).toFixed(2)+
        ';animation-duration:'+dur.toFixed(0)+'s;animation-delay:-'+rnd(0,dur).toFixed(0)+'s"></div>';
   }
   return h;
+}
+function fogLayer(day){
+  var c1=day?"rgba(226,234,242,.34)":"rgba(155,175,205,.22)";
+  var c2=day?"rgba(240,245,250,.28)":"rgba(120,142,175,.18)";
+  return '<div class="foglayer" style="left:-15%;top:10%;width:85em;height:36em;background:radial-gradient(ellipse,'+c1+',transparent 70%);animation-duration:24s"></div>'+
+         '<div class="foglayer" style="left:25%;top:36%;width:95em;height:40em;background:radial-gradient(ellipse,'+c2+',transparent 70%);animation-duration:29s;animation-delay:-9s"></div>'+
+         '<div class="foglayer" style="left:-10%;top:60%;width:90em;height:38em;background:radial-gradient(ellipse,'+c1+',transparent 70%);animation-duration:26s;animation-delay:-15s"></div>';
 }
 function renderScene(code,day){
   var t=wtype(code), h="", i, s;
@@ -623,24 +598,19 @@ function renderScene(code,day){
     if(day) h+='<div class="sunglow"></div><div class="sun"><div class="rays"></div><div class="disc"></div></div>';
     else{
       h+='<div class="moon"></div><i class="shoot"></i>';
-      for(i=0;i<34;i++){
-        s=rnd(.4,1.1).toFixed(2);
+      for(i=0;i<36;i++){
+        s=rnd(.4,1.15).toFixed(2);
         h+='<i class="star" style="left:'+rnd(1,99).toFixed(1)+'%;top:'+rnd(2,85).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(2,4.5).toFixed(1)+'s;animation-delay:-'+rnd(0,3).toFixed(1)+'s"></i>';
       }
     }
   }
-  if(t==="fog") h+='<div class="band" style="top:12%"></div><div class="band" style="top:38%;animation-delay:-5s"></div><div class="band" style="top:62%;animation-delay:-9s"></div><div class="band" style="top:82%;animation-delay:-2s"></div>';
-  if(t==="rain"||t==="storm") for(i=0;i<70;i++) h+='<i class="drop" style="left:'+rnd(0,100).toFixed(1)+'%;animation-duration:'+rnd(.55,.95).toFixed(2)+'s;animation-delay:-'+rnd(0,1).toFixed(2)+'s"></i>';
+  if(t==="fog") h+=fogLayer(day);
+  if(t==="rain"||t==="storm") for(i=0;i<75;i++) h+='<i class="drop" style="left:'+rnd(5,112).toFixed(1)+'%;animation-duration:'+rnd(.55,.95).toFixed(2)+'s;animation-delay:-'+rnd(0,1).toFixed(2)+'s"></i>';
   if(t==="snow") for(i=0;i<45;i++){
     s=rnd(.8,2).toFixed(1);
     h+='<i class="flake" style="left:'+rnd(0,100).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(6,11).toFixed(1)+'s;animation-delay:-'+rnd(0,11).toFixed(1)+'s"></i>';
   }
-  if(day) h+=dayClouds(t);
-  else{
-    if(t==="partly") h+='<div class="cloud c1"></div><div class="cloud c3"></div>';
-    if(t==="cloudy") h+='<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>';
-    if(t==="rain"||t==="storm"||t==="snow") h+='<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>';
-  }
+  h+=cloudLayer(t,day);
   if(t==="storm") h+='<div class="flash"></div>';
   var b=document.getElementById("wbar");
   b.className="wbar "+(day?"day":"night")+" "+t;
