@@ -168,7 +168,7 @@
   @keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(28deg)}2%{opacity:.9}8%{opacity:0;transform:translate(40em,22em) rotate(28deg)}100%{opacity:0;transform:translate(40em,22em) rotate(28deg)}}
   /* ---- Fecha en números y temperatura arriba a la derecha de la hora ---- */
   #cw{display:flex;flex-direction:column;align-items:stretch}
-  #topline{display:flex;justify-content:space-between;align-items:baseline;gap:2.5vmin;font-size:4.4vmin;margin-bottom:.5vmin;color:rgba(255,255,255,.85);white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.65)}
+  #topline{display:flex;justify-content:space-between;align-items:baseline;gap:2.5vmin;font-size:4vmin;margin-bottom:.5vmin;color:rgba(255,255,255,.85);white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.65)}
   #topline #wtemp{font-size:inherit;font-weight:400}
   /* ---- Fondo negro de noche, icono de alarma e icono de añadir discretos ---- */
   .wbar.night.clear,.wbar.night.partly,.wbar.night.cloudy,.wbar.night.rain,.wbar.night.snow,.wbar.night.fog,.wbar.night.storm{background:#000}
@@ -578,7 +578,7 @@ function renderScene(code,day){
 var hasWx=false, wxTimer=null;
 function applyWeather(d){
   curCode=d.current.weather_code; refreshScene();
-  document.getElementById("wtemp").textContent=Math.round(d.current.temperature_2m)+"°C";
+  document.getElementById("wtemp").textContent=Math.round(d.current.temperature_2m)+"°C · "+wmo(curCode)[1];
   var f=document.getElementById("forecast"); f.innerHTML="";
   for(var i=1;i<4;i++){
     var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
@@ -622,4 +622,3 @@ setInterval(loadWeather,15*60000);
 </script>
 </body>
 </html>
- 
