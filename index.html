@@ -112,6 +112,630 @@
   .day{width:9vmin;height:9vmin;border-radius:50%;border:1px solid #5f6368;background:none;font-size:3.6vmin}
   .day.on{background:#8ab4f8;color:#000;border-color:#8ab4f8}
   #ring{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;z-index:10}
+  #ring.open{display:flex;animation:ringpulse 1s infinite alternate}
+  @keyframes ringpulse{from{background:#000}to{background:#1a2a44}}
+  #ringtime{font-size:24vmin;font-weight:300}
+  #ringlabel{font-size:5vmin;color:#9aa0a6}
+  #ring .btn{font-size:6vmin;padding:3vmin 8vmin}
+  /* ---- Fondo de clima a pantalla completa ---- */
+  #wbar.wbar{position:fixed;top:0;left:0;right:0;bottom:0;width:auto;height:auto;flex:none;border-radius:0;box-shadow:none;z-index:0;font-size:1vmin;overflow:hidden}
+  #main{position:relative;z-index:1;background:transparent}
+  #panel,#ring,.flash{top:0;left:0;right:0;bottom:0}
+  #bell,#hint{z-index:5}
+  #panel{z-index:20}
+  #ring{z-index:30}
+  body.night #wbar{filter:brightness(.45)}
+  #wrow{width:auto;justify-content:center}
+  #wtemp{font-size:5vmin;font-weight:300}
+  #date,#next,#side{text-shadow:0 1px 5px rgba(0,0,0,.65)}
+  #date{color:rgba(255,255,255,.8)}
+  #wsub,#forecast{color:#dfe6ea}
+  .wbar.day.clear{background:linear-gradient(#1c5fae,#4f9bd6)}
+  .wbar.day.partly{background:linear-gradient(#2a6aa8,#6a9fc4)}
+  .wbar.day.cloudy{background:linear-gradient(#4c5d6e,#7a8a99)}
+  .wbar.day.rain{background:linear-gradient(#2f3b49,#566676)}
+  .wbar.day.snow{background:linear-gradient(#5a6c80,#8fa2b5)}
+  .wbar.day.fog{background:linear-gradient(#667078,#8f989f)}
+  .wbar.day.storm{background:linear-gradient(#1a1d27,#3a3f50)}
+  .wbar.night.clear,.wbar.night.partly{background:linear-gradient(#0b1a40,#25458a)}
+  .wbar.night.cloudy{background:linear-gradient(#0d121d,#1f283a)}
+  .wbar.night.rain{background:linear-gradient(#090d14,#1c2530)}
+  .wbar.night.snow{background:linear-gradient(#121a27,#2b384b)}
+  .wbar.night.fog{background:linear-gradient(#12171c,#2a3238)}
+  .wbar.night.storm{background:linear-gradient(#05060a,#1a1c28)}
+  .sun{left:7%;top:12%;margin:0;width:20em;height:20em;background:radial-gradient(circle,#fff3b0,#ffd54f 60%,#ffb300);box-shadow:0 0 10em 4em rgba(255,190,50,.45);animation:pulse 5s ease-in-out infinite}
+  .sun::before{top:-5em;left:-5em;right:-5em;bottom:-5em;border:1em dotted rgba(255,230,150,.55);animation:spin 40s linear infinite}
+  .moon{left:7%;top:12%;margin:0;width:18em;height:18em;box-shadow:inset -6em 0 0 0 #f4efcf;filter:drop-shadow(0 0 3em rgba(255,255,210,.35));animation:pulse 8s ease-in-out infinite}
+  .cloud{width:36em;height:12em;border-radius:12em;top:10%;left:-50%;opacity:.5;animation:drift 60s linear infinite}
+  .cloud::before{width:17em;height:17em;left:4em;top:-9em}
+  .cloud::after{width:13em;height:13em;left:17em;top:-6em}
+  .cloud.c1{top:8%;animation-duration:62s;animation-delay:-20s}
+  .cloud.c2{top:30%;animation-duration:80s;animation-delay:-50s}
+  .cloud.c3{top:54%;animation-duration:70s;animation-delay:-35s}
+  .cloud.c4{top:72%;animation-duration:90s;animation-delay:-65s}
+  .wbar.storm .cloud{opacity:.6}
+  .drop{width:.45em;height:7em;border-radius:.4em;background:linear-gradient(transparent,rgba(170,215,255,.75));top:-12%;animation:fall .8s linear infinite}
+  .flake{background:rgba(255,255,255,.85);animation:snowfall 8s linear infinite}
+  .band{height:9em;width:80%;border-radius:9em;background:rgba(255,255,255,.18);filter:blur(1.2em);animation:bandmove 14s ease-in-out infinite alternate}
+  @keyframes snowfall{0%{top:-6%;transform:translateX(0)}50%{transform:translateX(4em)}100%{top:104%;transform:translateX(0)}}
+  @keyframes bandmove{from{left:-30%}to{left:30%}}
+  /* ---- Noche suave tipo app de reloj ---- */
+  .wbar.night.clear,.wbar.night.partly{background:linear-gradient(#070e26,#172c5e)}
+  .moon{left:8%;top:10%;width:19em;height:19em;box-shadow:inset -6.5em 0 0 0 #f4efcf;filter:drop-shadow(0 0 4em rgba(255,255,210,.45));animation:pulse 8s ease-in-out infinite}
+  .star{background:#fff;box-shadow:0 0 .8em rgba(255,255,255,.7);animation:twinkle 3s ease-in-out infinite}
+  @keyframes twinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+  .shoot{width:14em;height:.25em;left:25%;top:10%;background:linear-gradient(90deg,rgba(255,255,255,0),#fff);opacity:0;transform:rotate(28deg);animation:shoot 16s ease-in 4s infinite}
+  @keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(28deg)}2%{opacity:.9}8%{opacity:0;transform:translate(40em,22em) rotate(28deg)}100%{opacity:0;transform:translate(40em,22em) rotate(28deg)}}
+  /* ---- Fecha en números y temperatura arriba a la derecha de la hora ---- */
+  #cw{display:flex;flex-direction:column;align-items:stretch}
+  #topline{display:flex;justify-content:space-between;align-items:baseline;gap:2.5vmin;font-size:4.4vmin;margin-bottom:.5vmin;color:rgba(255,255,255,.85);white-space:nowrap;text-shadow:0 1px 5px rgba(0,0,0,.65)}
+  #topline #wtemp{font-size:inherit;font-weight:400}
+  /* ---- Fondo negro de noche, icono de alarma e icono de añadir discretos ---- */
+  .wbar.night.clear,.wbar.night.partly,.wbar.night.cloudy,.wbar.night.rain,.wbar.night.snow,.wbar.night.fog,.wbar.night.storm{background:#000}
+  #next{width:5vmin;height:5vmin;min-height:0;margin-top:2.5vmin;color:#fff;opacity:.28;transition:opacity .4s,color .4s,filter .4s}
+  #next svg{width:100%;height:100%;display:block}
+  #next.on{opacity:1;color:#ffd98a;filter:drop-shadow(0 0 1.2vmin rgba(255,200,100,.75))}
+  #bell{width:12vmin;height:12vmin;padding:3vmin;background:none;border:0;border-radius:50%;color:#fff;opacity:.3;transition:opacity .3s}
+  #bell svg{width:100%;height:100%;display:block}
+  #bell:active{opacity:.8}
+  body.night #bell{opacity:.18}
+  /* ---- Solo los grados: sin ciudad ni pronóstico ---- */
+  #side{display:none}
+  /* ---- Pronóstico abajo en el centro ---- */
+  #forecast{position:fixed;left:50%;bottom:3vmin;transform:translateX(-50%);z-index:1;display:flex;flex-direction:row;gap:7vmin;margin:0;color:rgba(255,255,255,.85);text-shadow:0 1px 5px rgba(0,0,0,.65);white-space:nowrap}
+  #forecast>div{display:flex;flex-direction:column;align-items:center;gap:.4vmin}
+  #forecast .fd{font-size:3vmin;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+  #forecast .fi{font-size:5vmin;line-height:1.1}
+  #forecast .ft{font-size:3.2vmin}
+  #forecast .ft i{font-style:normal;opacity:.55;margin-left:.8vmin}
+  body.night #forecast{opacity:.55}
+  #forecast .fmsg{font-size:2.6vmin;opacity:.5}
+  select{font:inherit;font-size:3.6vmin;background:#303134;color:#fff;border:0;border-radius:2vmin;padding:1.5vmin 2vmin}
+ 
+  /* ================= DÍA ================= */
+  /* Cielos más suaves y con degradado */
+  .wbar.day.clear{background:linear-gradient(#2f7fc8,#5ea7de 55%,#a9d6f2)}
+  .wbar.day.partly{background:linear-gradient(#3a82c2,#7fb4dc 60%,#bcdcf0)}
+  .wbar.day.cloudy{background:linear-gradient(#5b7184,#8da0b1 60%,#b8c5cf)}
+  .wbar.day.rain{background:linear-gradient(#3b4a5a,#5f7081 60%,#8696a4)}
+  .wbar.day.snow{background:linear-gradient(#6f8399,#a2b3c4 60%,#d2dce6)}
+  .wbar.day.fog{background:linear-gradient(#78838c,#a4adb4 60%,#c9cfd4)}
+  .wbar.day.storm{background:linear-gradient(#1c2029,#3a4152 60%,#596175)}
+  /* Neblina luminosa en el horizonte */
+  .wbar.day.clear::after,.wbar.day.partly::after{content:"";position:absolute;left:0;right:0;bottom:0;height:40%;background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.22))}
+ 
+  /* Sol: disco con degradado, halo que respira y rayos que giran despacio */
+  .sunglow{left:-18em;top:-28em;width:90em;height:90em;border-radius:50%;background:radial-gradient(circle,rgba(255,240,180,.6),rgba(255,240,180,.4) 12%,rgba(255,240,180,.2) 28%,rgba(255,240,180,.08) 46%,rgba(255,240,180,0) 66%);animation:sunpulse 9s ease-in-out infinite}
+  .sun{left:7%;top:7%;width:24em;height:24em;margin:0;background:none;box-shadow:none;border-radius:0;animation:none}
+  .sun::before{display:none}
+  .sun .disc,.sun .rays{position:absolute;border-radius:50%}
+  .sun .disc{left:3.5em;top:3.5em;width:17em;height:17em;background:radial-gradient(circle at 38% 36%,#fffef2 0,#fff3b8 24%,#ffd95e 60%,#ffbf2e 100%);box-shadow:0 0 4em 1.5em rgba(255,222,120,.7),0 0 16em 7em rgba(255,200,90,.3);animation:sunpulse 7s ease-in-out infinite}
+  .sun .rays{left:-14em;top:-14em;width:52em;height:52em;background:repeating-conic-gradient(rgba(255,246,196,.34) 0 5deg,rgba(255,246,196,0) 5deg 15deg);-webkit-mask-image:radial-gradient(circle,transparent 8em,#000 14em,transparent 26em);mask-image:radial-gradient(circle,transparent 8em,#000 14em,transparent 26em);animation:spin 150s linear infinite}
+  @keyframes sunpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.045);opacity:.93}}
+ 
+  /* Nubes esponjosas con sombra propia por debajo; se mueven con transform (suave en móviles viejos) */
+  .cl{left:0;width:44em;height:24em;
+    background:
+      radial-gradient(circle at 20% 62.5%,#fff 4.2em,rgba(255,255,255,0) 5.2em),
+      radial-gradient(circle at 41% 41.7%,#fff 6.4em,rgba(255,255,255,0) 7.6em),
+      radial-gradient(circle at 64% 50%,#fff 5.6em,rgba(255,255,255,0) 6.7em),
+      radial-gradient(circle at 83% 66.7%,#fff 4em,rgba(255,255,255,0) 5em),
+      radial-gradient(ellipse 17em 5.2em at 50% 70%,#fff 55%,rgba(255,255,255,0)),
+      radial-gradient(circle at 20% 71.7%,rgba(120,155,200,.5) 4.2em,rgba(120,155,200,0) 5.4em),
+      radial-gradient(circle at 41% 50.8%,rgba(120,155,200,.5) 6.4em,rgba(120,155,200,0) 7.8em),
+      radial-gradient(circle at 64% 59.2%,rgba(120,155,200,.5) 5.6em,rgba(120,155,200,0) 6.9em),
+      radial-gradient(circle at 83% 75.8%,rgba(120,155,200,.5) 4em,rgba(120,155,200,0) 5.2em),
+      radial-gradient(ellipse 17em 5em at 50% 78%,rgba(120,155,200,.45) 55%,rgba(120,155,200,0));
+    transform:translate3d(-80vmin,0,0);animation:cldrift 120s linear infinite;will-change:transform}
+  @keyframes cldrift{from{transform:translate3d(-80vmin,0,0)}to{transform:translate3d(112vw,0,0)}}
+  .wbar.cloudy .cl{-webkit-filter:brightness(.92);filter:brightness(.92)}
+  .wbar.rain .cl{-webkit-filter:brightness(.68);filter:brightness(.68)}
+  .wbar.snow .cl{-webkit-filter:brightness(.9);filter:brightness(.9)}
+  .wbar.storm .cl{-webkit-filter:brightness(.5);filter:brightness(.5)}
+  .wbar.day .drop{background:linear-gradient(rgba(190,225,255,0),rgba(200,230,255,.85))}
+  .wbar.day .flake{background:#fff;box-shadow:0 0 .6em rgba(255,255,255,.8)}
+ 
+  /* Reloj de día: tarjetas azul-grisáceo suaves (antes casi negras) para que no choquen con el cielo */
+  body.isday .half,body.isday .flap{background:#3b5f88;color:#f3f8fd}
+  body.isday .bottom,body.isday .fbot{background:#33527a}
+  body.isday .digit::after{background:rgba(12,28,50,.4)}
+  body.isday .colon{color:rgba(255,255,255,.75)}
+  body.isday #clock{opacity:.93}
+  body.isday #topline,body.isday #forecast{color:#fff}
+</style>
+</head>
+<body>
+<div id="wbar" class="wbar day clear"></div>
+<div id="main" onclick="armAudio()">
+  <div id="center">
+    <div id="cw">
+    <div id="topline"><span id="wtemp"></span><span id="ddate"></span></div>
+    <div id="clock">
+      <div class="grp"><div class="digit" id="h1"></div><div class="digit" id="h2"></div></div>
+      <div class="colon">:</div>
+      <div class="grp"><div class="digit" id="m1"></div><div class="digit" id="m2"></div></div>
+      <div class="small">
+        <div class="colon">:</div>
+        <div class="grp"><div class="digit" id="s1"></div><div class="digit" id="s2"></div></div>
+      </div>
+    </div>
+    </div>
+    <div id="next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg></div>
+  </div>
+  <div id="side">
+    <div id="weather">
+      <span id="wsub"></span>
+    </div>
+  </div>
+</div>
+<div id="forecast"></div>
+<div id="hint">Toca una vez para activar el sonido</div>
+<button id="bell" onclick="openPanel()" aria-label="Alarmas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 7.5v9M7.5 12h9"/></svg></button>
+ 
+<div id="panel">
+  <div class="row"><h2>Alarmas</h2><button class="btn pri" onclick="newAlarm()">+ Nueva</button><button class="btn" onclick="closePanel()">Cerrar</button></div>
+  <div class="row" style="background:#202124;border-radius:3vmin;padding:2vmin 3vmin">
+    <span style="font-size:3.6vmin">🔊 Volumen</span>
+    <input type="range" id="vol" min="0.1" max="1" step="0.05" style="flex:1" oninput="setVol(this.value)">
+    <button class="btn" onclick="testSound()">Probar</button>
+  </div>
+  <div class="row" style="background:#202124;border-radius:3vmin;padding:2vmin 3vmin">
+    <span style="font-size:3.6vmin">🔔 Sonido</span>
+    <select id="snd" onchange="setSnd(this.value)" style="flex:1">
+      <option value="chime">Campanillas</option>
+      <option value="harp">Arpa suave</option>
+      <option value="digital">Digital</option>
+    </select>
+    <button class="btn" onclick="testSound()">Probar</button>
+  </div>
+  <div id="editor">
+    <input type="time" id="etime" value="07:00">
+    <div class="days" id="edays"></div>
+    <div class="d" style="color:#9aa0a6;font-size:3vmin">Sin días marcados = suena solo una vez</div>
+    <div class="row"><button class="btn pri" onclick="saveAlarm()">Guardar</button><button class="btn" onclick="cancelEdit()">Cancelar</button></div>
+  </div>
+  <div id="list" style="display:flex;flex-direction:column;gap:2vmin"></div>
+</div>
+ 
+<div id="ring">
+  <div id="ringtime">--:--</div>
+  <div id="ringlabel">Alarma</div>
+  <div class="row"><button class="btn" onclick="snooze()">Posponer 9 min</button><button class="btn pri" onclick="stopRing()">Detener</button></div>
+</div>
+ 
+<script>
+// ---- Config ----
+var LAT=36.595, LON=-4.637, CITY="Mijas", SNOOZE_MIN=9;
+var DAYS=[["L",1],["M",2],["X",3],["J",4],["V",5],["S",6],["D",0]];
+var DAYNAMES={0:"Dom",1:"Lun",2:"Mar",3:"Mié",4:"Jue",5:"Vie",6:"Sáb"};
+ 
+// ---- Storage ----
+var alarms=[];
+try{alarms=JSON.parse(localStorage.getItem("alarms")||"[]")}catch(e){}
+function persist(){try{localStorage.setItem("alarms",JSON.stringify(alarms))}catch(e){}}
+ 
+// ---- Audio ----
+var ctx=null, audioOK=false, beepTimer=null, ringVol=0.05, userVol=0.5;
+try{var sv=parseFloat(localStorage.getItem("vol")); if(sv>0&&sv<=1) userVol=sv}catch(e){}
+function setVol(v){userVol=parseFloat(v); try{localStorage.setItem("vol",String(userVol))}catch(e){}}
+function testSound(){armAudio(); ringVol=userVol; beep();}
+function armAudio(){
+  try{
+    if(!ctx) ctx=new (window.AudioContext||window.webkitAudioContext)();
+    if(ctx.state==="suspended") ctx.resume();
+    audioOK=true; document.getElementById("hint").style.display="none";
+  }catch(e){}
+}
+document.addEventListener("click",armAudio,true);
+document.addEventListener("touchstart",armAudio,true);
+// Sonidos sintetizados: campanillas, arpa y digital (el volumen real lo marca el volumen multimedia del móvil)
+var userSnd="chime", wmaster=null;
+try{var ss=localStorage.getItem("snd"); if(ss==="chime"||ss==="harp"||ss==="digital") userSnd=ss}catch(e){}
+function setSnd(v){userSnd=v; try{localStorage.setItem("snd",v)}catch(e){}}
+var PHRASE_MS={chime:4000,harp:3600,digital:2400};
+var BELL=[[1,1,1],[2.76,.28,.5],[5.4,.1,.25]];
+var HARP=[[1,1,1],[2,.25,.6],[3,.08,.4]];
+function master(){
+  if(!wmaster){ wmaster=ctx.createDynamicsCompressor(); wmaster.connect(ctx.destination); }
+  return wmaster;
+}
+function note(f,t,v,d,parts){
+  parts.forEach(function(p){
+    var o=ctx.createOscillator(), g=ctx.createGain(), end=t+d*p[2];
+    o.type="sine"; o.frequency.value=f*p[0];
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.linearRampToValueAtTime(v*p[1],t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001,end);
+    o.connect(g); g.connect(master());
+    o.start(t); o.stop(end+0.05);
+  });
+}
+function beep(){
+  if(!ctx) return;
+  var t0=ctx.currentTime+0.05, v=ringVol*0.7, k;
+  if(userSnd==="harp"){
+    [261.63,329.63,392,523.25,659.25,783.99,1046.5,783.99].forEach(function(f,i){ note(f,t0+i*0.2,v,1.3,HARP); });
+  }else if(userSnd==="digital"){
+    for(k=0;k<4;k++) note(k%2?988:880,t0+k*0.22,v,0.3,[[1,1,1],[2,.35,.6]]);
+  }else{
+    [523.25,659.25,783.99,1046.5,783.99,659.25,783.99,1046.5].forEach(function(f,i){ note(f,t0+i*0.26,v,1.6,BELL); });
+  }
+  ringVol=Math.min(userVol,ringVol+userVol*0.08);
+}
+ 
+// ---- Ringing ----
+var ringing=null, snoozeUntil=0, snoozedAlarm=null;
+function startRing(a){
+  ringing=a; ringVol=userVol*0.3; armAudio();
+  document.getElementById("ringtime").textContent=a.time;
+  document.getElementById("ringlabel").textContent="Alarma";
+  document.getElementById("ring").classList.add("open");
+  document.getElementById("panel").classList.remove("open");
+  beep(); beepTimer=setInterval(beep,PHRASE_MS[userSnd]||3600);
+}
+function stopRing(){
+  clearInterval(beepTimer); beepTimer=null; ringing=null; snoozedAlarm=null; snoozeUntil=0;
+  document.getElementById("ring").classList.remove("open");
+  renderNext();
+}
+function snooze(){
+  var a=ringing; clearInterval(beepTimer); beepTimer=null; ringing=null;
+  document.getElementById("ring").classList.remove("open");
+  snoozedAlarm=a; snoozeUntil=Date.now()+SNOOZE_MIN*60000; renderNext();
+}
+ 
+// ---- Alarm checking ----
+function pad(n){return (n<10?"0":"")+n}
+function check(){
+  var now=new Date(), hm=pad(now.getHours())+":"+pad(now.getMinutes()), key=now.toDateString()+hm;
+  if(ringing) return;
+  if(snoozeUntil && Date.now()>=snoozeUntil){ var s=snoozedAlarm; snoozeUntil=0; snoozedAlarm=null; startRing(s||{time:hm}); return; }
+  for(var i=0;i<alarms.length;i++){
+    var a=alarms[i];
+    if(!a.on||a.time!==hm||a.last===key) continue;
+    if(a.days.length && a.days.indexOf(now.getDay())<0) continue;
+    a.last=key;
+    if(!a.days.length) a.on=false;
+    persist(); renderList(); startRing(a); return;
+  }
+}
+ 
+// ---- Flip clock ----
+var DIGIT_IDS=["h1","h2","m1","m2","s1","s2"];
+function buildDigits(){
+  DIGIT_IDS.forEach(function(id){
+    document.getElementById(id).innerHTML=
+      '<div class="half top"><span></span></div><div class="half bottom"><span></span></div>'+
+      '<div class="flap ftop"><span></span></div><div class="flap fbot"><span></span></div>';
+  });
+}
+function setDigit(el,v){
+  var old=el.getAttribute("data-v");
+  if(old===v) return;
+  el.setAttribute("data-v",v);
+  var q=function(s){return el.querySelector(s+" span")};
+  if(old===null){ q(".top").textContent=v; q(".bottom").textContent=v; return; }
+  q(".top").textContent=v;
+  q(".ftop").textContent=old;
+  q(".fbot").textContent=v;
+  el.classList.remove("go"); void el.offsetWidth; el.classList.add("go");
+  clearTimeout(el._t);
+  el._t=setTimeout(function(){ q(".bottom").textContent=v; el.classList.remove("go"); },640);
+}
+function setClock(n){
+  var s=pad(n.getHours())+pad(n.getMinutes())+pad(n.getSeconds());
+  DIGIT_IDS.forEach(function(id,i){ setDigit(document.getElementById(id),s.charAt(i)); });
+}
+ 
+// ---- Clock ----
+function tick(){
+  var n=new Date();
+  setClock(n);
+  document.getElementById("ddate").textContent=pad(n.getDate())+"/"+pad(n.getMonth()+1);
+  var h=n.getHours(); document.body.classList.toggle("night",h>=23||h<7);
+  check();
+}
+function nextAlarmDate(){
+  var best=null, now=new Date();
+  alarms.forEach(function(a){
+    if(!a.on) return;
+    var p=a.time.split(":");
+    for(var d=0;d<8;d++){
+      var c=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,+p[0],+p[1],0);
+      if(c<=now) continue;
+      if(a.days.length && a.days.indexOf(c.getDay())<0) continue;
+      if(!best||c<best) best=c; break;
+    }
+  });
+  return best;
+}
+function renderNext(){
+  var el=document.getElementById("next");
+  el.className=(snoozeUntil||nextAlarmDate())?"on":"";
+}
+ 
+// ---- Panel / editor ----
+var editDays=[];
+function openPanel(){document.getElementById("vol").value=userVol;document.getElementById("snd").value=userSnd;document.getElementById("panel").classList.add("open");renderList()}
+function closePanel(){document.getElementById("panel").classList.remove("open");cancelEdit();renderNext()}
+function newAlarm(){
+  editDays=[];renderDays();
+  document.getElementById("editor").classList.add("open");
+  document.getElementById("list").style.display="none";
+}
+function cancelEdit(){
+  document.getElementById("editor").classList.remove("open");
+  document.getElementById("list").style.display="flex";
+}
+function renderDays(){
+  var box=document.getElementById("edays"); box.innerHTML="";
+  DAYS.forEach(function(d){
+    var b=document.createElement("button");
+    b.className="day"+(editDays.indexOf(d[1])>=0?" on":""); b.textContent=d[0];
+    b.onclick=function(){var i=editDays.indexOf(d[1]); if(i>=0) editDays.splice(i,1); else editDays.push(d[1]); renderDays();};
+    box.appendChild(b);
+  });
+}
+function saveAlarm(){
+  var t=document.getElementById("etime").value; if(!t) return;
+  alarms.push({id:Date.now(),time:t,days:editDays.slice(),on:true,last:""});
+  alarms.sort(function(a,b){return a.time<b.time?-1:1});
+  persist(); cancelEdit(); renderList();
+}
+function renderList(){
+  var box=document.getElementById("list"); box.innerHTML="";
+  if(!alarms.length){box.innerHTML='<div style="color:#9aa0a6;font-size:4vmin">No hay alarmas. Pulsa "+ Nueva".</div>';return;}
+  alarms.forEach(function(a,i){
+    var row=document.createElement("div"); row.className="alarm";
+    var desc=!a.days.length?"Una vez":a.days.length===7?"Todos los días":DAYS.filter(function(d){return a.days.indexOf(d[1])>=0}).map(function(d){return DAYNAMES[d[1]]}).join(" ");
+    row.innerHTML='<div class="info"><div class="t">'+a.time+'</div><div class="d">'+desc+'</div></div>';
+    var sw=document.createElement("button"); sw.className="sw"+(a.on?" on":"");
+    sw.onclick=function(){a.on=!a.on;persist();renderList();};
+    var del=document.createElement("button"); del.className="del"; del.textContent="🗑";
+    del.onclick=function(){alarms.splice(i,1);persist();renderList();};
+    row.appendChild(sw); row.appendChild(del); box.appendChild(row);
+  });
+}
+ 
+// ---- Weather (Open-Meteo, sin clave) ----
+function wmo(c){
+  if(c===0)return["☀️","Despejado"];if(c<=2)return["🌤️","Poco nuboso"];if(c===3)return["☁️","Nublado"];
+  if(c<=48)return["🌫️","Niebla"];if(c<=57)return["🌦️","Llovizna"];if(c<=67)return["🌧️","Lluvia"];
+  if(c<=77)return["🌨️","Nieve"];if(c<=82)return["🌦️","Chubascos"];if(c<=86)return["🌨️","Nieve"];return["⛈️","Tormenta"];
+}
+// Día/noche calculado en el propio móvil (amanecer y atardecer de Mijas), sin depender de internet
+function isDayLocal(now){
+  var rad=Math.PI/180;
+  var n=Math.floor((now-new Date(now.getFullYear(),0,0))/86400000);
+  var decl=23.45*Math.sin(rad*360/365*(284+n))*rad;
+  var cosH=(Math.cos(90.833*rad)-Math.sin(LAT*rad)*Math.sin(decl))/(Math.cos(LAT*rad)*Math.cos(decl));
+  cosH=Math.max(-1,Math.min(1,cosH));
+  var ha=Math.acos(cosH)/rad;
+  var B=rad*360/365*(n-81);
+  var eqt=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B);
+  var noon=720-4*LON-eqt;
+  var utcMin=now.getUTCHours()*60+now.getUTCMinutes();
+  return utcMin>=noon-4*ha && utcMin<noon+4*ha;
+}
+var curCode=0, lastScene="";
+// Para probar escenas: añade a la dirección ?scene=rain&time=day (clear, partly, cloudy, fog, rain, snow, storm / day, night)
+var QS=(window.location&&location.search)||"";
+var FORCE_SCENE=(QS.match(/scene=(\w+)/)||[])[1], FORCE_TIME=(QS.match(/time=(\w+)/)||[])[1];
+var FCODES={clear:0,partly:2,cloudy:3,fog:45,rain:63,snow:73,storm:95};
+function refreshScene(){
+  var code=(FORCE_SCENE&&FCODES[FORCE_SCENE]!==undefined)?FCODES[FORCE_SCENE]:curCode;
+  var day=FORCE_TIME?(FORCE_TIME==="day"):isDayLocal(new Date()), key=wtype(code)+(day?"d":"n");
+  document.body.classList.toggle("isday",day);
+  if(key===lastScene) return;
+  lastScene=key; renderScene(code,day);
+}
+function wtype(c){
+  if(c===0)return"clear";if(c<=2)return"partly";if(c===3)return"cloudy";
+  if(c<=48)return"fog";if(c<=67)return"rain";if(c<=77)return"snow";
+  if(c<=82)return"rain";if(c<=86)return"snow";return"storm";
+}
+function rnd(a,b){return a+Math.random()*(b-a)}
+// Nubes de día: esponjosas, de distintos tamaños y velocidades (más lentas = más lejanas)
+function dayClouds(t){
+  var n={partly:5,cloudy:10,rain:9,snow:8,storm:9}[t]||0, h="", i, dur, sc;
+  for(i=0;i<n;i++){
+    sc=(t==="partly"?rnd(.7,1.2):rnd(.9,1.7));
+    dur=rnd(80,170);
+    h+='<div class="cl" style="top:'+rnd(-4,66).toFixed(1)+'%;font-size:'+(sc).toFixed(2)+'vmin;opacity:'+rnd(.78,1).toFixed(2)+
+       ';animation-duration:'+dur.toFixed(0)+'s;animation-delay:-'+rnd(0,dur).toFixed(0)+'s"></div>';
+  }
+  return h;
+}
+function renderScene(code,day){
+  var t=wtype(code), h="", i, s;
+  if(t==="clear"||t==="partly"){
+    if(day) h+='<div class="sunglow"></div><div class="sun"><div class="rays"></div><div class="disc"></div></div>';
+    else{
+      h+='<div class="moon"></div><i class="shoot"></i>';
+      for(i=0;i<34;i++){
+        s=rnd(.4,1.1).toFixed(2);
+        h+='<i class="star" style="left:'+rnd(1,99).toFixed(1)+'%;top:'+rnd(2,85).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(2,4.5).toFixed(1)+'s;animation-delay:-'+rnd(0,3).toFixed(1)+'s"></i>';
+      }
+    }
+  }
+  if(t==="fog") h+='<div class="band" style="top:12%"></div><div class="band" style="top:38%;animation-delay:-5s"></div><div class="band" style="top:62%;animation-delay:-9s"></div><div class="band" style="top:82%;animation-delay:-2s"></div>';
+  if(t==="rain"||t==="storm") for(i=0;i<70;i++) h+='<i class="drop" style="left:'+rnd(0,100).toFixed(1)+'%;animation-duration:'+rnd(.55,.95).toFixed(2)+'s;animation-delay:-'+rnd(0,1).toFixed(2)+'s"></i>';
+  if(t==="snow") for(i=0;i<45;i++){
+    s=rnd(.8,2).toFixed(1);
+    h+='<i class="flake" style="left:'+rnd(0,100).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(6,11).toFixed(1)+'s;animation-delay:-'+rnd(0,11).toFixed(1)+'s"></i>';
+  }
+  if(day) h+=dayClouds(t);
+  else{
+    if(t==="partly") h+='<div class="cloud c1"></div><div class="cloud c3"></div>';
+    if(t==="cloudy") h+='<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div><div class="cloud c4"></div>';
+    if(t==="rain"||t==="storm"||t==="snow") h+='<div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>';
+  }
+  if(t==="storm") h+='<div class="flash"></div>';
+  var b=document.getElementById("wbar");
+  b.className="wbar "+(day?"day":"night")+" "+t;
+  b.innerHTML=h;
+}
+var hasWx=false, wxTimer=null;
+function applyWeather(d){
+  curCode=d.current.weather_code; refreshScene();
+  document.getElementById("wtemp").textContent=Math.round(d.current.temperature_2m)+"°C";
+  var f=document.getElementById("forecast"); f.innerHTML="";
+  for(var i=1;i<4;i++){
+    var dt=new Date(d.daily.time[i]+"T12:00"), ww=wmo(d.daily.weather_code[i]);
+    var el=document.createElement("div");
+    el.innerHTML="<span class='fd'>"+DAYNAMES[dt.getDay()]+"</span><span class='fi'>"+ww[0]+"</span><span class='ft'>"+Math.round(d.daily.temperature_2m_max[i])+"°<i>"+Math.round(d.daily.temperature_2m_min[i])+"°</i></span>";
+    f.appendChild(el);
+  }
+  hasWx=true;
+}
+// Si hay datos guardados de hace menos de 6 horas, se muestran al arrancar aunque no haya conexión todavía
+function loadCachedWx(){
+  try{
+    var c=JSON.parse(localStorage.getItem("wx")||"null");
+    if(c&&c.d&&c.d.current&&Date.now()-c.t<6*3600*1000) applyWeather(c.d);
+  }catch(e){}
+}
+function loadWeather(){
+  var url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+    "&current=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=4";
+  fetch(url).then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.current||!d.daily||!d.daily.time) throw new Error("respuesta inválida");
+    try{localStorage.setItem("wx",JSON.stringify({t:Date.now(),d:d}))}catch(e){}
+    applyWeather(d);
+    clearTimeout(wxTimer);
+  }).catch(function(e){
+    // reintenta cada 30 s hasta conseguirlo (por ejemplo si el Wi-Fi tarda en conectar al arrancar)
+    clearTimeout(wxTimer); wxTimer=setTimeout(loadWeather,30000);
+    if(!hasWx) document.getElementById("forecast").innerHTML="<div class='fmsg'>Sin datos del clima, reintentando…</div>";
+  });
+}
+ 
+// ---- Mantener pantalla encendida ----
+function wake(){try{if(navigator.wakeLock)navigator.wakeLock.request("screen").catch(function(){})}catch(e){}}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)wake()});
+ 
+buildDigits(); tick(); renderNext(); refreshScene(); loadCachedWx(); loadWeather(); wake();
+setInterval(refreshScene,60000);
+setInterval(tick,250);
+setInterval(renderNext,30000);
+setInterval(loadWeather,15*60000);
+</script>
+</body>
+</html>
+ <!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Despertador</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:#000;color:#e8eaed;font-family:system-ui,Roboto,sans-serif;overflow:hidden;user-select:none}
+  body.night #main{filter:brightness(.35)}
+  #main{height:100%;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:3vmin;padding:3vmin}
+  #center{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #date{font-size:5vmin;color:#9aa0a6;text-transform:capitalize;margin-bottom:1vmin}
+  #clock{display:flex;align-items:center;justify-content:center;font-size:min(16vw,42vmin);font-weight:700;line-height:1}
+  .grp{display:flex;gap:.04em}
+  .digit{position:relative;width:.7em;height:1.05em}
+  .digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#000;transform:translateY(-50%);z-index:5}
+  .half,.flap{position:absolute;left:0;right:0;height:50%;overflow:hidden;background:#1f2023;color:#f1f3f4}
+  .top,.ftop{top:0;border-radius:.09em .09em 0 0}
+  .bottom,.fbot{bottom:0;border-radius:0 0 .09em .09em;background:#18191b}
+  .half span,.flap span{position:absolute;left:0;right:0;height:200%;display:flex;align-items:center;justify-content:center}
+  .top span,.ftop span{top:0}
+  .bottom span,.fbot span{bottom:0}
+  .flap{visibility:hidden;backface-visibility:hidden}
+  .ftop{transform-origin:50% 100%}
+  .fbot{transform-origin:50% 0}
+  .go .flap{visibility:visible}
+  .go .ftop{animation:ftop .3s ease-in both}
+  .go .fbot{animation:fbot .3s .3s ease-out both}
+  @keyframes ftop{from{transform:perspective(6em) rotateX(0)}to{transform:perspective(6em) rotateX(-90deg)}}
+  @keyframes fbot{from{transform:perspective(6em) rotateX(90deg)}to{transform:perspective(6em) rotateX(0)}}
+  .colon{font-weight:300;color:#5f6368;line-height:1;padding:0 .08em}
+  .small{align-self:flex-end;display:flex;align-items:center;font-size:.5em;margin-left:.15em;margin-bottom:.05em}
+  #next{font-size:3.6vmin;color:#8ab4f8;margin-top:2vmin;min-height:4.5vmin}
+  #side{width:17vw;display:flex;flex-direction:column;align-items:center;gap:2vmin;text-align:center}
+  #weather{display:flex;flex-direction:column;align-items:center;gap:1vmin;width:100%}
+  #wrow{display:flex;align-items:center;gap:1.5vmin;width:100%}
+  #wtemp{font-size:3.8vmin;font-weight:300;white-space:nowrap}
+  #wsub{font-size:2.2vmin;color:#9aa0a6}
+  .wbar{position:relative;flex:1;min-width:0;height:10em;font-size:1vmin;border-radius:10em;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);background:linear-gradient(#3d9bff,#9fd4ff)}
+  .wbar>*{position:absolute}
+  .wbar.day.clear{background:linear-gradient(#3d9bff,#9fd4ff)}
+  .wbar.day.partly{background:linear-gradient(#4aa3f5,#a8d6f7)}
+  .wbar.day.cloudy{background:linear-gradient(#7f95aa,#b9c5d0)}
+  .wbar.day.rain{background:linear-gradient(#4a5a6c,#7d8996)}
+  .wbar.day.snow{background:linear-gradient(#8fa4b8,#cbd7e3)}
+  .wbar.day.fog{background:linear-gradient(#97a3ad,#c5ccd2)}
+  .wbar.day.storm{background:linear-gradient(#2a2e39,#4b5061)}
+  .wbar.night.clear,.wbar.night.partly{background:linear-gradient(#08112a,#1d2d57)}
+  .wbar.night.cloudy{background:linear-gradient(#141b2b,#2a3447)}
+  .wbar.night.rain{background:linear-gradient(#10161f,#2b3542)}
+  .wbar.night.snow{background:linear-gradient(#1b2433,#3b4a5e)}
+  .wbar.night.fog{background:linear-gradient(#1c2229,#3a434c)}
+  .wbar.night.storm{background:linear-gradient(#0c0e14,#232634)}
+  .sun{left:16%;top:50%;width:5.5em;height:5.5em;margin-top:-2.75em;border-radius:50%;background:#ffd54f;box-shadow:0 0 1.6em #ffb300;animation:pulse 3s ease-in-out infinite}
+  .sun::before{content:"";position:absolute;inset:-1.3em;border-radius:50%;border:.5em dotted rgba(255,224,130,.9);animation:spin 14s linear infinite}
+  .moon{left:16%;top:50%;width:5em;height:5em;margin-top:-2.5em;border-radius:50%;box-shadow:inset -1.5em 0 0 0 #f4efcf;animation:pulse 5s ease-in-out infinite}
+  .star{width:.5em;height:.5em;border-radius:50%;background:#fff;animation:twinkle 2.4s ease-in-out infinite}
+  .s1{left:50%;top:22%}.s2{left:68%;top:60%;animation-delay:.6s}.s3{left:82%;top:28%;animation-delay:1.2s}.s4{left:40%;top:74%;animation-delay:1.8s}.s5{left:92%;top:66%;animation-delay:.3s}
+  .cloud{width:5.5em;height:2.2em;border-radius:2em;background:#fff;top:42%;left:-45%;animation:drift 16s linear infinite}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:inherit;border-radius:50%}
+  .cloud::before{width:2.6em;height:2.6em;left:.7em;top:-1.4em}
+  .cloud::after{width:2em;height:2em;left:2.8em;top:-.9em}
+  .cloud.c2{top:22%;animation-duration:22s;animation-delay:-9s}
+  .cloud.c3{top:58%;animation-duration:19s;animation-delay:-14s}
+  .wbar.night .cloud{background:#8793a8}
+  .wbar.rain .cloud,.wbar.snow .cloud{background:#b7c0cb}
+  .wbar.night.rain .cloud,.wbar.night.snow .cloud{background:#5f6a7b}
+  .wbar.storm .cloud{background:#7c8394}
+  .drop{width:.35em;height:1.8em;border-radius:.3em;background:linear-gradient(transparent,#9ad0ff);top:-30%;animation:fall .7s linear infinite}
+  .flake{width:.8em;height:.8em;border-radius:50%;background:#fff;top:-25%;animation:snowfall 3.5s linear infinite}
+  .band{height:1.1em;width:60%;border-radius:1em;background:rgba(255,255,255,.45);left:-10%;animation:bandmove 7s ease-in-out infinite alternate}
+  .flash{inset:0;background:#fff;opacity:0;animation:flash 6s infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @keyframes twinkle{0%,100%{opacity:.15}50%{opacity:1}}
+  @keyframes drift{from{left:-45%}to{left:105%}}
+  @keyframes fall{from{top:-30%;opacity:1}to{top:105%;opacity:.7}}
+  @keyframes snowfall{0%{top:-25%;transform:translateX(0)}50%{transform:translateX(1em)}100%{top:105%;transform:translateX(0)}}
+  @keyframes bandmove{from{left:-10%}to{left:50%}}
+  @keyframes flash{0%,91%,100%{opacity:0}93%{opacity:.8}95%{opacity:.1}97%{opacity:.7}}
+  #forecast{display:flex;flex-direction:column;gap:1.5vmin;font-size:2.2vmin;color:#9aa0a6;text-align:center}
+  @media (orientation:portrait){
+    #main{flex-direction:column}
+    #clock{font-size:19vw}
+    #side{width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:4vmin}
+    #weather{align-items:center}
+    #wrow{width:60vw}
+    #forecast{flex-direction:row;gap:4vmin}
+  }
+  #bell{position:fixed;right:3vmin;bottom:3vmin;width:12vmin;height:12vmin;border-radius:50%;border:0;background:#202124;color:#e8eaed;font-size:6vmin}
+  #hint{position:fixed;left:3vmin;bottom:3vmin;font-size:2.8vmin;color:#5f6368}
+  #panel{position:fixed;inset:0;background:#111;display:none;flex-direction:column;padding:3vmin;gap:2vmin;overflow:auto}
+  #panel.open{display:flex}
+  .row{display:flex;align-items:center;gap:2vmin}
+  h2{margin:0;font-size:5vmin;font-weight:400;flex:1}
+  button{font:inherit;color:inherit;cursor:pointer}
+  .btn{background:#303134;border:0;border-radius:3vmin;padding:2vmin 4vmin;font-size:4vmin}
+  .btn.pri{background:#8ab4f8;color:#000}
+  .alarm{background:#202124;border-radius:3vmin;padding:2.5vmin 3vmin;display:flex;align-items:center;gap:3vmin}
+  .alarm .t{font-size:9vmin;font-weight:300}
+  .alarm .d{font-size:3vmin;color:#9aa0a6}
+  .alarm .info{flex:1}
+  .sw{width:14vmin;height:8vmin;border-radius:4vmin;background:#5f6368;border:0;position:relative}
+  .sw::after{content:"";position:absolute;top:1vmin;left:1vmin;width:6vmin;height:6vmin;border-radius:50%;background:#fff;transition:.15s}
+  .sw.on{background:#8ab4f8}.sw.on::after{left:7vmin}
+  .del{background:none;border:0;font-size:5vmin;color:#f28b82}
+  #editor{background:#202124;border-radius:3vmin;padding:3vmin;display:none;flex-direction:column;gap:2.5vmin}
+  #editor.open{display:flex}
+  input[type=time]{font-size:12vmin;background:#000;color:#fff;border:1px solid #5f6368;border-radius:2vmin;padding:1vmin 2vmin;color-scheme:dark}
+  .days{display:flex;gap:1.5vmin;flex-wrap:wrap}
+  .day{width:9vmin;height:9vmin;border-radius:50%;border:1px solid #5f6368;background:none;font-size:3.6vmin}
+  .day.on{background:#8ab4f8;color:#000;border-color:#8ab4f8}
+  #ring{position:fixed;inset:0;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4vmin;z-index:10}
   #ring.open{display:flex;animation:pulse 1s infinite alternate}
   @keyframes pulse{from{background:#000}to{background:#1a2a44}}
   #ringtime{font-size:24vmin;font-weight:300}
