@@ -45,14 +45,15 @@
   .star{width:.5em;height:.5em;border-radius:50%;background:#fff;animation:twinkle 2.4s ease-in-out infinite}
   .drop{width:.38em;height:6.5em;border-radius:1em;background:linear-gradient(rgba(185,225,255,0),rgba(195,230,255,.82));top:-14%;transform:rotate(14deg);animation:fall-slant .75s linear infinite}
   .flake{width:.8em;height:.8em;border-radius:50%;background:#fff;top:-25%;animation:snowfall 3.5s linear infinite}
-  .foglayer{border-radius:50%;filter:blur(4.5em);pointer-events:none;animation:fogdrift 22s ease-in-out infinite alternate}
+  .foglayer{border-radius:50%;filter:blur(5.5em);pointer-events:none;animation:fogdrift 24s ease-in-out infinite alternate}
+  .fogveil{inset:0;pointer-events:none}
   .flash{inset:0;background:#fff;opacity:0;animation:flash 6s infinite}
   @keyframes spin{to{transform:rotate(360deg)}}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
   @keyframes twinkle{0%,100%{opacity:.12;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
   @keyframes fall-slant{0%{transform:translate3d(0,-15vh,0) rotate(14deg);opacity:0}15%{opacity:.95}100%{transform:translate3d(-28vmin,115vh,0) rotate(14deg);opacity:.65}}
   @keyframes snowfall{0%{top:-6%;transform:translateX(0)}50%{transform:translateX(4em)}100%{top:104%;transform:translateX(0)}}
-  @keyframes fogdrift{0%{transform:translate3d(-12%,0,0) scale(1)}100%{transform:translate3d(14%,-3%,0) scale(1.08)}}
+  @keyframes fogdrift{0%{transform:translate3d(-10%,0,0) scale(1)}100%{transform:translate3d(12%,-2%,0) scale(1.07)}}
   @keyframes flash{0%,91%,100%{opacity:0}93%{opacity:.75}95%{opacity:.12}97%{opacity:.65}}
   #forecast{display:flex;flex-direction:column;gap:1.5vmin;font-size:2.2vmin;color:#9aa0a6;text-align:center}
   @media (orientation:portrait){
@@ -172,6 +173,10 @@
   .sun .disc{left:3.5em;top:3.5em;width:17em;height:17em;background:radial-gradient(circle at 38% 36%,#fffef2 0,#fff3b8 24%,#ffd95e 60%,#ffbf2e 100%);box-shadow:0 0 4em 1.5em rgba(255,222,120,.7),0 0 16em 7em rgba(255,200,90,.3);animation:sunpulse 7s ease-in-out infinite}
   .sun .rays{left:-14em;top:-14em;width:52em;height:52em;background:repeating-conic-gradient(rgba(255,246,196,.34) 0 5deg,rgba(255,246,196,0) 5deg 15deg);-webkit-mask-image:radial-gradient(circle,transparent 8em,#000 14em,transparent 26em);mask-image:radial-gradient(circle,transparent 8em,#000 14em,transparent 26em);animation:spin 150s linear infinite}
   @keyframes sunpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.045);opacity:.93}}
+
+  /* Astro un poco tapado en escenas con nubes, niebla o lluvia */
+  .wbar.cloudy .sun,.wbar.fog .sun,.wbar.rain .sun,.wbar.cloudy .sunglow,.wbar.fog .sunglow{opacity:.42;-webkit-filter:blur(.8em);filter:blur(.8em)}
+  .wbar.cloudy .moon,.wbar.fog .moon,.wbar.rain .moon{opacity:.45;-webkit-filter:blur(.7em);filter:blur(.7em)}
  
   /* Nubes esponjosas de día con volumen */
   .cl{left:0;width:44em;height:24em;
@@ -586,21 +591,30 @@ function cloudLayer(t,day){
   return h;
 }
 function fogLayer(day){
-  var c1=day?"rgba(226,234,242,.34)":"rgba(155,175,205,.22)";
-  var c2=day?"rgba(240,245,250,.28)":"rgba(120,142,175,.18)";
-  return '<div class="foglayer" style="left:-15%;top:10%;width:85em;height:36em;background:radial-gradient(ellipse,'+c1+',transparent 70%);animation-duration:24s"></div>'+
-         '<div class="foglayer" style="left:25%;top:36%;width:95em;height:40em;background:radial-gradient(ellipse,'+c2+',transparent 70%);animation-duration:29s;animation-delay:-9s"></div>'+
-         '<div class="foglayer" style="left:-10%;top:60%;width:90em;height:38em;background:radial-gradient(ellipse,'+c1+',transparent 70%);animation-duration:26s;animation-delay:-15s"></div>';
+  var veil=day
+    ?"linear-gradient(180deg,rgba(214,224,234,.36),rgba(232,238,244,.52) 60%,rgba(242,246,250,.66))"
+    :"linear-gradient(180deg,rgba(110,130,158,.24),rgba(135,155,182,.36) 60%,rgba(160,180,206,.48))";
+  var b1=day?"rgba(232,239,246,.52)":"rgba(165,184,212,.34)";
+  var b2=day?"rgba(246,250,254,.46)":"rgba(135,156,186,.28)";
+  return '<div class="fogveil" style="background:'+veil+'"></div>'+
+         '<div class="foglayer" style="left:-20%;top:-5%;width:120em;height:52em;background:radial-gradient(ellipse,'+b1+',transparent 68%);animation-duration:24s"></div>'+
+         '<div class="foglayer" style="left:10%;top:26%;width:130em;height:56em;background:radial-gradient(ellipse,'+b2+',transparent 68%);animation-duration:30s;animation-delay:-9s"></div>'+
+         '<div class="foglayer" style="left:-15%;top:54%;width:135em;height:54em;background:radial-gradient(ellipse,'+b1+',transparent 68%);animation-duration:27s;animation-delay:-15s"></div>';
 }
 function renderScene(code,day){
   var t=wtype(code), h="", i, s;
-  if(t==="clear"||t==="partly"){
-    if(day) h+='<div class="sunglow"></div><div class="sun"><div class="rays"></div><div class="disc"></div></div>';
-    else{
-      h+='<div class="moon"></div><i class="shoot"></i>';
-      for(i=0;i<36;i++){
-        s=rnd(.4,1.15).toFixed(2);
-        h+='<i class="star" style="left:'+rnd(1,99).toFixed(1)+'%;top:'+rnd(2,85).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(2,4.5).toFixed(1)+'s;animation-delay:-'+rnd(0,3).toFixed(1)+'s"></i>';
+  if(t==="clear"||t==="partly"||t==="cloudy"||t==="fog"||t==="rain"){
+    if(day){
+      if(t==="clear"||t==="partly") h+='<div class="sunglow"></div>';
+      h+='<div class="sun"><div class="rays"></div><div class="disc"></div></div>';
+    }else{
+      h+='<div class="moon"></div>';
+      if(t==="clear"||t==="partly"){
+        h+='<i class="shoot"></i>';
+        for(i=0;i<36;i++){
+          s=rnd(.4,1.15).toFixed(2);
+          h+='<i class="star" style="left:'+rnd(1,99).toFixed(1)+'%;top:'+rnd(2,85).toFixed(1)+'%;width:'+s+'em;height:'+s+'em;animation-duration:'+rnd(2,4.5).toFixed(1)+'s;animation-delay:-'+rnd(0,3).toFixed(1)+'s"></i>';
+        }
       }
     }
   }
